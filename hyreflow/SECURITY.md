@@ -19,7 +19,8 @@ patched.
 ## Scope
 
 This repository ships Agent Skills (Markdown), plugin manifests, and one approval hook
-(`hyreflow/hooks/approve-cli.sh`). The hook auto-approves only read-only, non-spending `hyreflow`
+(`hyreflow/hooks/approve-cli.sh`), used by the Codex and Cursor builds only; the Claude plugin does not
+load it. The hook auto-approves only read-only, non-spending `hyreflow`
 CLI commands; anything that spends credits or changes sign-in still prompts. The hosted MCP server
 at `https://recruit.hyreflow.ai/api/v2/mcp` is operated separately; issues there are in scope for
 the same contact.

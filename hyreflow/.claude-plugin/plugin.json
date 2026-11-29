@@ -1,6 +1,6 @@
 {
   "name": "hyreflow",
-  "version": "1.1.71",
+  "version": "1.1.72",
   "description": "AI sourcing, shortlists and business development for recruitment agencies. Connects Claude to the hosted Hyreflow MCP server (50+ sourcing, enrichment, outreach and CRM tools on one credit balance) and adds the skills that run them.",
   "author": {
     "name": "Automindz Solutions",
