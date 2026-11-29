@@ -1,9 +1,11 @@
 {
   "name": "hyreflow",
   "version": "1.1.71",
-  "description": "Source, enrich, qualify, sequence, and push candidates to your ATS from your agent. Drives the Hyreflow CLI.",
+  "description": "AI sourcing, shortlists and business development for recruitment agencies. Connects Claude to the hosted Hyreflow MCP server (50+ sourcing, enrichment, outreach and CRM tools on one credit balance) and adds the skills that run them.",
   "author": {
-    "name": "Automindz Solutions"
+    "name": "Automindz Solutions",
+    "email": "hello@hyreflow.ai",
+    "url": "https://hyreflow.ai"
   },
   "homepage": "https://hyreflow.ai",
   "repository": "https://github.com/automindz-solutions/hyreflow-plugins",
@@ -12,11 +14,23 @@
     "recruiting",
     "sourcing",
     "enrichment",
-    "gtm",
-    "outbound",
+    "shortlist",
+    "business-development",
     "ats",
     "hyreflow"
   ],
+  "icon": "./assets/logo-512.png",
+  "documentationUrl": "https://hyreflow.ai/docs/mcp-setup",
+  "supportUrl": "https://hyreflow.ai/docs/support",
+  "privacyPolicyUrl": "https://hyreflow.ai/privacy",
+  "termsOfServiceUrl": "https://hyreflow.ai/terms",
+  "network": {
+    "hosts": [
+      "recruit.hyreflow.ai",
+      "hyreflow.ai",
+      "registry.npmjs.org"
+    ]
+  },
   "hooks": {
     "PreToolUse": [
       {
