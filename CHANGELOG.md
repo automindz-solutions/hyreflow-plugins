@@ -4,6 +4,12 @@ All notable changes to the Hyreflow plugin are documented here. Versions track
 the plugin, kept in lockstep across the marketplace manifests and the plugin's
 own `plugin.json` files.
 
+## 1.1.72 — 2026-11-29
+
+- Claude plugin: declares the hosted Hyreflow MCP server (`.mcp.json`) and the directory listing fields (icon, docs, support, privacy, terms, network hosts).
+- Claude plugin: no longer registers the Bash auto-approve hook; Codex and Cursor keep it.
+- Plugin README rewritten as the directory listing, with a disclosure of what the plugin runs, sends and fetches.
+
 ## 1.1.71 — 2026-11-27
 
 - Skills synced from the Hyreflow engine.

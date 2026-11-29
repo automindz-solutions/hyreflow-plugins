@@ -7,8 +7,9 @@ There are two ways in, and they work together:
 
 - **MCP server** — a hosted, OAuth-protected server that gives any MCP client Hyreflow's tools
   directly. Nothing to install. Listed in the official MCP Registry as `ai.hyreflow/hyreflow`.
-- **Plugin marketplace** (this repository) — Agent Skills and an approval hook that teach Claude Code,
-  Claude Cowork, Codex and Cursor how to use Hyreflow well. The skills drive the `hyreflow` CLI.
+- **Plugin marketplace** (this repository) — Agent Skills that teach Claude Code, Claude Cowork, Codex
+  and Cursor how to use Hyreflow well. The Claude plugin also connects the MCP server above; the
+  Codex and Cursor builds add an approval hook for read-only `hyreflow` CLI calls.
 
 ---
 

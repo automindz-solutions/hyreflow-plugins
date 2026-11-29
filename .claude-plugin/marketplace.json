@@ -11,8 +11,8 @@
     {
       "name": "hyreflow",
       "source": "./hyreflow",
-      "description": "Source, enrich, qualify, sequence, and push candidates to your ATS from your agent. Drives the Hyreflow CLI.",
-      "version": "1.1.71",
+      "description": "AI sourcing, shortlists and business development for recruitment agencies. Connects your agent to the hosted Hyreflow MCP server and adds the skills that run it.",
+      "version": "1.1.72",
       "category": "productivity",
       "keywords": [
         "recruiting",
