@@ -45,7 +45,7 @@ Call via the CLI: `hyreflow tools execute hyreflow_agent <method> --payload '{..
 
 - `decide(state, questions: dict, *, model: str | None = None) -> dict` — Structured decision — the managed fast decision model (System One).
 - `get_prompt(name: str) -> str` — Load a template from the skill-root `prompts.json` cookbook (raises KeyError if absent).
-- `infer(prompt: str, *, schema: dict | None = None, model: str | None = None, system: str | None = None, provider: dict | None = None) -> Any` — PLAIN model call (no tools). Pass a `schema` (JSON Schema) to force structured output — returns the parsed object; otherwise returns text. Use for classify / extract / score / write.
+- `infer(prompt: str, *, schema: dict | None = None, model: str | None = None, system: str | None = None, provider: dict | None = None, max_tokens: int | None = None) -> Any` — PLAIN model call (no tools). Pass a `schema` (JSON Schema) to force structured output — returns the parsed object; otherwise returns text. Use for classify / extract / score / write.
 - `list_prompts() -> list[str]`
 - `research(prompt: str, *, tools: tuple[str, ...] = ('exa_search', 'serper_search', 'firecrawl_scrape'), schema: dict | None = None, max_steps: int = 6, model: str | None = None) -> Any` — AGENTIC: the model may call the toolbelt (web search / scrape) to gather context, then answer.
 
