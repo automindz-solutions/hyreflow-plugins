@@ -13,7 +13,7 @@
 
   "Candidate outreach first line (LinkedIn)": "Write ONE short, specific, non-cringe opening line for a LinkedIn message to a passive candidate, grounded in a real detail from their profile. No flattery, no 'I came across your profile'. <=25 words. Candidate channel = personal/LinkedIn (this is recruiting, never a work-email pitch).\n\nProfile: {{profile_text}}\nRole we'd pitch: {{job_title}}\n\nReturn JSON {first_line: string}.",
 
-  "BD first line from hiring signal": "Write ONE opening line for a BD email to a hiring manager, grounded in the given signal (funding/hiring/layoff). Concrete, no fluff, <=25 words. This is BD → work email is fine.\n\nCompany: {{company}}\nSignal: {{signal}}\n\nReturn JSON {first_line: string}.",
+  "BD first line from hiring signal": "Write ONE opening line for a BD email to a hiring manager, grounded in the given signal (funding/hiring/layoff). State the signal plainly, then what it means for their hiring. No congratulations, no flattery, no 'I came across'. Concrete, <=25 words. This is BD → work email is fine.\n\nCompany: {{company}}\nSignal: {{signal}}\n\nReturn JSON {first_line: string}.",
 
   "Detect open-to-work / job-change signals": "From the profile, flag whether the person shows open-to-work or recent/imminent job-change signals (open-to-work badge, 'seeking', short tenure, 'ex-' prefix, contract ending). Return JSON {open_to_work: boolean, signals: string[]}.\n\nProfile: {{profile_text}}",
 

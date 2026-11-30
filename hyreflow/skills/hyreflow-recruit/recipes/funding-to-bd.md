@@ -60,7 +60,9 @@ funding raised →  ICP check    →     hiring managers   →    work email    
 
 **5 — PERSONALIZE: BD first-line off the funding hook** *(metered AI — `hyreflow-agent`)*
 - `hyreflow_agent.infer` with the `prompts.json` → **"BD first line from hiring signal"** template, feeding the
-  funding event as the hook ("congrats on the $X round — you're likely scaling [team]…"). Structured output per row.
+  funding event as the hook: the round in one plain clause, then the hires it forces ("the $X round usually has
+  to turn into a [team] by…"), never a congratulations opener. Structured output per row. Shape and rules:
+  [`../messaging-frameworks.md`](../messaging-frameworks.md) → *Funding alerts*.
 
 **6 — ACTIVATE: BD sequence** *(the client's sequencer, BYOK; activation only)*
 - **Resolve the target campaign** — don't assume one exists:

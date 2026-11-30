@@ -15,6 +15,8 @@ not an assumption — so **always prompt the user with a few example plays and c
    paused or draft campaign **sends nothing**; `start_campaign` is the send gate. Steps only — pushing leads
    into the campaign stays gated, and on a campaign that is actually sending its steps go out to the leads
    already enrolled, so editing them is a send: pause first, or gate it.
+4. Write the message-bearing steps from [`../messaging-frameworks.md`](../messaging-frameworks.md): the
+   framework for the use case, its length limits and its follow-up angles.
 
 ## Example plays (offer these)
 **A — LinkedIn-only: connect → messages** (no email at all)

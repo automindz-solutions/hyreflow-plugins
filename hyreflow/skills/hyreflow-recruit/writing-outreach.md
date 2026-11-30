@@ -32,6 +32,14 @@ Outreach channel follows the data and the candidate-vs-prospect distinction — 
   employer (candidate-channel rule).
 - Verify before send; respect the provider-precedence waterfall for which source/channel wins.
 
+## 4) Write the copy
+
+Every message (first line, email, LinkedIn note, sequence step) starts from the user's own templates and
+preferences, then a framework for its use case as the default. A few guardrails always hold.
+
+→ Follow [`messaging-frameworks.md`](messaging-frameworks.md) before drafting, and show every draft beside
+its source before anything is loaded into a sequencer.
+
 ## Handoff
 
 Once qualified + cadence-confirmed, push to the sequencer or ATS/CRM via that tool's
