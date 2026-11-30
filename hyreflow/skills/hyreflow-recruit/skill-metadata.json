@@ -62,6 +62,20 @@
       ],
       "providers": []
     },
+    "messaging-frameworks.md": {
+      "kind": "guide",
+      "title": "Messaging Frameworks \u2014 Outreach Copy by Use Case",
+      "tags": [
+        "outreach",
+        "copywriting",
+        "cold email",
+        "templates",
+        "personalization",
+        "bd",
+        "candidate outreach"
+      ],
+      "providers": []
+    },
     "recipes/build-tam.md": {
       "kind": "specialized-workflow",
       "title": "Build TAM — ICP → addressable company list",
