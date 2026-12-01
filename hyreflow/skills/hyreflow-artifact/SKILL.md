@@ -123,14 +123,14 @@ const DATA = {
   photo, proof {label, url}, contact {email, phone}, extra {"Label": value}`. `photo` is the row's
   `photo_url` (AI Ark search results and `linkedin_profile` lookups carry one; a raw AI Ark row has it
   at `profile.picture.source`); it replaces the
-  initials and falls back to them when the host blocks it or the link expires. Chat artifacts block
+  initials (on `bd` and `jobs` rows, put the contact's / hiring manager's `photo_url` in their own `photo`; it shows in the contact row) and falls back to them when the host blocks it or the link expires. Chat artifacts block
   outside images, so see **Photos** below
 - `jobs`: `title, company, location, workplace (Remote/Hybrid/On-site), employment, seniority,
   salary ("€70k–90k" or {min, max, currency, period}), posted (ISO date), source (LinkedIn, Indeed,
   StepStone…), url, summary (one or two sentences from the posting), skills[], industry,
-  hiringManager {name, title, linkedin}, stage, extra`
+  hiringManager {name, title, linkedin, photo}, stage, extra`
 - `bd`: `company, domain, industry, size, location, signal (the reason to reach out now), score,
-  contact {name, title, linkedin, email}, stage, channel, lastTouch (ISO date), nextStep,
+  contact {name, title, linkedin, email, photo}, stage, channel, lastTouch (ISO date), nextStep,
   message (the drafted opener), step ("2/4"), extra`
 
 **Per-kind defaults** (set a key only to change it):
@@ -209,7 +209,7 @@ about the brand, then publish the filled template the way that host shares pages
 
 If you can't tell which applies, write the `.html` file — it opens anywhere.
 
-**Photos (candidates, chat artifacts).** A chat artifact can't load the photo links, so it shows
+**Photos (candidates, bd contacts, jobs' hiring managers; chat artifacts).** A chat artifact can't load the photo links, so it shows
 initials. Adding photos needs a way to run commands (a code sandbox or a shell); without one, don't
 offer them. Unless the user already asked for photos, publish that page first (with `photo` set to the
 links as usual, and save the file), then ask whether they want photos added. On a yes: call

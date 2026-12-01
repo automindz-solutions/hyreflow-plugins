@@ -440,15 +440,15 @@ const DATA = {
   const isTop = (c) => kind === "candidates" && has(c.tier) && c.tier === topGroup;
   const titleOf = (c) => kind === "candidates" ? c.name : kind === "jobs" ? c.title : c.company;
   // Profile photo over the initials; a blocked or expired photo removes itself and the initials show.
-  const avatar = (c) => {
-    if (kind !== "candidates") return el("div", "avatar co", initials(c.company));
-    const d = el("div", "avatar" + (isTop(c) ? " t1" : ""), C.anonymise ? "#" : initials(c.name));
-    const embedded = typeof c.photo === "string" && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(c.photo);
-    const src = C.anonymise ? null : embedded ? c.photo : safeUrl(c.photo);
+  const withPhoto = (d, photo) => {
+    const embedded = typeof photo === "string" && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(photo);
+    const src = C.anonymise ? null : embedded ? photo : safeUrl(photo);
     if (src) { const img = document.createElement("img"); img.alt = ""; img.loading = "lazy"; img.referrerPolicy = "no-referrer";
       img.onerror = () => img.remove(); img.src = src; d.append(img); }
     return d;
   };
+  const avatar = (c) => kind !== "candidates" ? el("div", "avatar co", initials(c.company))
+    : withPhoto(el("div", "avatar" + (isTop(c) ? " t1" : ""), C.anonymise ? "#" : initials(c.name)), c.photo);
   const workplace = (c) => has(c.workplace) ? c.workplace : null;
 
   // ---------- small parts ----------
@@ -490,7 +490,7 @@ const DATA = {
   const personNode = (p, withLI) => {
     if (!p || !has(p.name)) return null;
     const n = el("div", "person"), t = el("div");
-    n.append(el("div", "avatar", initials(p.name))); t.append(el("b", "", p.name));
+    n.append(withPhoto(el("div", "avatar", initials(p.name)), p.photo)); t.append(el("b", "", p.name));
     if (has(p.title)) { t.append(" "); t.append(el("span", "", p.title)); }
     n.append(t); if (withLI) { const li = liLink(p.linkedin, p.name, false); if (li) n.append(li); }
     return n;
