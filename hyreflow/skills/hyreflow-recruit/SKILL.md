@@ -273,7 +273,8 @@ status}`; use `session start --cloud` (or `HYREFLOW_PLAYGROUND=cloud`) for the h
 
 A paid call can come back **without having run**, carrying `confirmation_required: true` in place of a
 result. That is the engine declining to spend on your behalf — not an error, not a rate limit. It
-happens when the worst-case estimate clears 50 credits *or* a quarter of what the workspace has left,
+happens when the estimate (for an enrichment, the high end of its likely cost, with the worst case
+beside it as `total_max_credits`) clears 50 credits *or* a quarter of what the workspace has left,
 whichever is lower, so a nearly-empty balance trips it far sooner than the headline number suggests.
 Nothing was charged: `credits_charged` is 0.
 
@@ -283,8 +284,12 @@ just now; either way, its `next_step` says what to do. Then:
 
 1. **Show the user the number** — the estimate in credits, what it buys ("personal emails for 9
    people"), the balance now and after. This is the moment they were missing. Don't paraphrase it away.
+   For an enrichment, quote the likely range: `expected_credits_low` to `expected_credits` ("about
+   80–230 credits"), and name `total_max_credits` only as the ceiling ("at most 695"). Quoting the
+   ceiling as the cost makes a run that would cost a few credits a row look unaffordable.
 2. **Wait for a real answer.** Approving on their behalf defeats the entire mechanism.
-3. **Resend the same call** with `approved_credits` set to the figure the user approved (or with
+3. **Resend the same call** with `approved_credits` set to the figure the user approved, at least
+   `expected_credits` for an enrichment, since the gate checks the high end (or with
    `confirm_token` set). Same arguments — the quote is bound to the exact call, and it runs once.
 
 Never retry without one of them (same refusal), never tweak the payload and retry (a changed payload
