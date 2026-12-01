@@ -1,6 +1,6 @@
 ---
 name: hyreflow-outreach
-description: "Hyreflow Outreach, the email and LinkedIn sequencer built into a Hyreflow workspace (only when the workspace has Hyreflow CRM switched on, and only for its owner, admins and team leads): setup, senders and mailboxes, campaigns, the reply inbox and the do-not-contact list, read with hyreflow_outreach_search and changed with hyreflow_outreach_execute. Read before using either tool."
+description: "Hyreflow Outreach, the email and LinkedIn sequencer built into a Hyreflow workspace (only when the workspace has Hyreflow CRM switched on; a member changes their own campaigns, admins and team leads change anyone's, LinkedIn and the do-not-contact list, admins alone the mailboxes): setup, senders and mailboxes, campaigns, the reply inbox and the do-not-contact list, read with hyreflow_outreach_search and changed with hyreflow_outreach_execute. Read before using either tool."
 ---
 
 # hyreflow-outreach — the built-in sequencer
@@ -17,9 +17,23 @@ Two tools, each `{method, payload}`:
 - `hyreflow_outreach_search`: reads. Free, change nothing.
 - `hyreflow_outreach_execute`: writes. Free in credits.
 
-Only the workspace owner, its admins and its team leads get them. Anyone else has the two CRM tools only, and an
-Outreach call answers that it is for admins and team leads. When the user asks for a campaign and the tools are
-missing, tell them an admin can change their role in the CRM's Settings, Team.
+Every active member of the workspace gets them, with one rule, the same as in the app. Reading is everyone's. A
+member changes the campaigns they own and the ones nobody owns: a change to a colleague's campaign answers that only
+its owner, an admin or a team lead can make it. A member's campaign goes out as that member: its `sender` and
+`mailboxIds` are their own or ones nobody has been assigned yet (each mailbox belongs to one member of the team, set
+on the Senders and mailboxes page; there are no team mailboxes), and it needs one of them before
+`campaign_launch` (with none, email would go out from every mailbox of the team). LinkedIn steps need a `sender`
+whatever mailboxes are picked: they go out as the sender, and with none from every LinkedIn account of the team. Nor does a member rewrite the
+steps of a campaign that goes out as a colleague, or of a running one with neither (an admin may start one so): it is
+theirs to change once it has their own `sender`, which the same `campaign_update` may set along with the change. A reply (`inbox_reply`), a status
+(`inbox_set_status`) and marking read (`inbox_mark_read`) are for the member a conversation is assigned to, or anyone's
+while it is nobody's. Copying a campaign (`campaign_duplicate`) is anyone's: the copy is the member's own draft. `inbox_do_not_contact` takes a `conversationId` or a `personId`; a bare `email`
+is the do-not-contact list, which is the leads'. Connecting LinkedIn and editing the do-not-contact list
+(`linkedin_connect_link`, `dnc_add`, `dnc_remove`) are for admins and team leads. Managing mailboxes (`mailbox_update`,
+`mailbox_warmup` with an `operation` or `settings`, `mailbox_manage`, `mailbox_photo`) is for workspace admins only (reading
+the warm-up settings is everyone's), as is assigning a mailbox to a user,
+which is done on the Senders and mailboxes page. Each refusal says who can do it. When one comes back, tell the user
+that, or that an admin can change their role in the CRM's Settings, Team.
 
 Send `describe: true` next to `method` to get its description and payload schema; nothing runs. Campaign steps have
 a nested shape (versions → steps → conditions), so get `campaign_create`'s schema before writing one. A method
