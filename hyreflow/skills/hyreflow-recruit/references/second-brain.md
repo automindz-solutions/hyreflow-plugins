@@ -18,7 +18,7 @@ Read only the notes that fit. Reading everything dilutes the run.
 | The task is | Read these notes (folder) |
 | --- | --- |
 | Shortlist, sourcing | Candidate personas, and the persona's note in Search filters (it feeds the `people_search` payload), Pains |
-| Outreach, messaging | Angles, Pains, Triggers, Proof, and the sender's own voice note in Voices (`voice-<member>`, else `voice-team`) |
+| Outreach, messaging | Angles, Pains, Triggers, Proof, `linkedin-posts` (Company) for the agency's own voice, and the sender's own voice note in Voices (`voice-<member>`, else `voice-team`) |
 | BD, TAM, qualify | Client ICP, Client personas, Offers, Desks (an in-house team has none of these: read Candidate personas) |
 
 An `imported-*` note (folder Imported) is the user's own file: weigh it like `ICP.md`. The index gives each
