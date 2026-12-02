@@ -24,6 +24,13 @@ per-step records**.
 - **Placeholders**: `{{input.field}}` and `{{alias.data.field}}` resolve in payloads.
 - **Triggers**: `api` (call on demand), `webhook` (public URL secret), `cron` (5-field).
 - **`run_javascript`** steps run sandboxed JS for glue/transform.
+- **`read_knowledge`** steps read the workspace's second brain, free, in every mode. Payload takes exactly one
+  of `slug` (that note), `persona` (`persona-sre` or `sre`: its Search filter note `search-sre`) or `search`
+  (up to 5 matches). A note is `{slug, title, type, folder, status, tags, body, data, sources, updated_at}`,
+  so a persona's filters reach a search as `{"titles": "{{brief.data.data.titles}}"}`. A missing or
+  archived note, or the second brain switched off, fails the step. `extract_js` runs on the note. In
+  `dry_run` a step fed by a skipped step is skipped; in `smoke_test` a step fed by an earlier step whose
+  note can't be read gets a placeholder.
 
 ## Build it
 
