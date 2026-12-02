@@ -34,6 +34,13 @@ and is their own words, so use it.
    table does not cover.
 3. Say in one line which notes you used ("Using your Candidate personas and Pains notes."), then carry on.
 
+When the index returns a non-empty `gaps` list and the user starts a shortlist, sourcing, outreach or BD task, offer
+at most three short questions about the gaps that matter for this task, the most useful first (a "persona X has no
+search filter" gap is one to offer building: title that note `Search filter: <persona title>`, in Search filters).
+Skip it if the user declines or is in a hurry, and never block the
+search. Save each answer only on a clear yes, as an `active` note in that section's folder, showing the exact text
+first.
+
 ## Offer to save (propose only)
 
 Offer after a run the user approved or liked (a good shortlist, a BD list they kept), or when they state
