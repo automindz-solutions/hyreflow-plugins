@@ -131,6 +131,7 @@ tool/endpoint for each step inside that workflow.
 - **L2 — `recruiter-craft.md`**: always-on — recruiter voice/vocabulary + the full-funnel behaviour canon (what to do next, and why); recipes point back to it.
 - **L2 — `references/*.md`**: cross-cutting *how* — `provider-precedence.md`, `async-jobs.md`, `architecture.md`, `cost-card.md`, `env-vars.md`, `second-brain.md` (which brain notes to read per task, and the save offer), `recruiter-playbooks/` (Boolean/X-ray craft + corpus intake).
 - **L2 — `references/client-preferences.md`**: one note per client in the brain's `Clients` group — read before building for that client, saved only with the user's yes.
+- **L2 — `references/voice-notes.md`**: one note per recruiter in the brain's `Voices` group — their writing style, built from their own sent emails only when they ask, read before drafting their outreach.
 - **L2.5 — `recipes/*.md`**: step-by-step task playbooks — when one matches, **follow it as your plan**.
 - **L3 — `provider-playbooks/<tool>.md`**: per-provider auth, methods, gotchas + the auto-generated **Callable surface**.
 - **Field notes — `references/field-notes.md`**: live-verified provider behaviour per provider (filter shapes, billing units, coverage limits) — the specifics vendor docs get wrong or omit.

@@ -34,6 +34,8 @@ Outreach channel follows the data and the candidate-vs-prospect distinction — 
 
 ## 4) Write the copy
 
+First read the sender's voice note, as [`references/voice-notes.md`](references/voice-notes.md) says, and say which voice you used.
+
 Every message (first line, email, LinkedIn note, sequence step) starts from the user's own templates and
 preferences, then a framework for its use case as the default. A few guardrails always hold.
 
