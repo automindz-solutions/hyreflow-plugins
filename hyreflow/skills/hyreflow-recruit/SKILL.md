@@ -582,8 +582,9 @@ Multi-tool flows have a step-by-step recipe in `recipes/` — follow it as the e
   (folder Imported), so weigh it like `ICP.md`. Ask the user only when neither exists.
 - **Keep the brain right.** When the user asks you to change a note, or corrects something about their
   business, roles, ICP or messaging, show them the changed note text and save it with `hyreflow_knowledge_write`
-  only after a clear yes, or when they asked you to save it (it changes only the fields sent, every teammate's
-  agent reads it at once, and there is no undo). A note the build wrote changes only when the user asks to
+  only after a clear yes, or when they asked you to save it (it changes only the fields sent; an owner's or an
+  admin's save is read by every teammate's agent at once, a member's waits for an owner or admin to approve it,
+  and an owner or admin can restore an earlier version). A note the build wrote changes only when the user asks to
   change that note; a new rule or learning goes in a new note. A confirmed `draft` becomes `active`. The save
   offer is in [`references/second-brain.md`](references/second-brain.md). On the CLI there is no brain to write
   to: update `ICP.md` instead.

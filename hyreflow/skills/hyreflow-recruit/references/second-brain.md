@@ -64,8 +64,11 @@ something durable about their agency ("we never place contractors", "our best pr
   that note into another folder, so never rename a folder by rewriting each note's folder.
 - Never save one-off job details (a single role, a single deadline) or personal data about a candidate or
   contact. The brain holds patterns, not records.
-- It is shared: every teammate's agent reads a saved note at once, and there is no undo. That is why the
-  user sees the exact text first.
+- It is shared: every teammate's agent reads a saved note at once. That is why the user sees the exact text first.
+- When the write returns `action: "pending"`, the user is a member and the note is NOT saved yet: tell them the
+  change is waiting for the workspace owner or an admin to approve it on the Knowledge page, and that the note
+  reads as before until then. Don't say it was saved. A 409 saying another member's change is waiting means
+  that note can't take a second change until the first is reviewed: tell the user, don't retry.
 
 ## Boundary
 
