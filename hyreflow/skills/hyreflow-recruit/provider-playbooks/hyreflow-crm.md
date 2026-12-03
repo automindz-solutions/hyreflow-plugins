@@ -86,9 +86,9 @@ Every write leaves a receipt in the CRM's run log. Reads don't.
 | `update_job` | A job's fields: JD, must-haves, status, priority, salary, fee, contract rates, client. Only pass what changes. | free |
 | `add_to_pipeline` | Existing people onto a job at its first stage (skips anyone already on it). | free |
 | `move_stage` | A pipeline entry to a new stage (by its value or its name, from `stages`), with a note, a rejection reason or the next action. | free |
-| `stage_save` | Add a pipeline stage, or rename, recolour or re-file one. A new hiring stage needs the `phase` it counts under. Admins and team leads. | free |
-| `stage_reorder` | Pipeline stages in a new order, inside each phase for hiring stages. Admins and team leads. | free |
-| `stage_remove` | Remove a pipeline stage. Records in it move to `moveTo`: say how many and ask first. End stages are renamed, never removed. A removal that stopped half way is finished by giving the stage's value again. Admins and team leads. | free |
+| `stage_save` | Add a pipeline stage, or rename, recolour or re-file one. A new hiring stage needs the `phase` it counts under. A built-in stage (`builtin` in `stages`) is only recoloured: only the workspace's own stages are renamed or re-filed. Admins and team leads. | free |
+| `stage_reorder` | Pipeline stages in a new order: any open stage anywhere, across phases (e.g. Screening above Contacted). The end stages stay last. Admins and team leads. | free |
+| `stage_remove` | Remove a pipeline stage. Records in it move to `moveTo`: say how many and ask first. Only the workspace's own stages are removed: a built-in stage, end stages included, stays. A removal that stopped half way is finished by giving the stage's value again. Admins and team leads. | free |
 | `stage_reset` | The default stages of a pipeline back as they were. Stages the workspace added stay. Admins and team leads. | free |
 | `create_placement` | A hire from a pipeline entry: perm (salary, fee) or contract (pay and bill rate). Linked to the candidate, the job, its company, its hiring manager and its deal. | free |
 | `create_introduction` | A candidate introduced to a company with no job open: the candidate, the company, the contacts it went to, a note. One record per company. Not for a candidate on a client's job: that is the job's pipeline. Pass `sent: false` when the message is still a draft: it shows as Not sent yet until `mark_introduction_sent`. Never record a draft as sent. | free |
