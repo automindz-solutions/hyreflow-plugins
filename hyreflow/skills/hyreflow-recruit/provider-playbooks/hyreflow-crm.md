@@ -82,8 +82,8 @@ Every write leaves a receipt in the CRM's run log. Reads don't.
 |---|---|---|
 | `create_candidate` | One candidate with everything you know: fields, `photoUrl`, `experiences`, `education` (deduped by LinkedIn URL or email, an existing person gains what was empty). | free |
 | `create_company` | A client or prospect company with website, industry, headcount, LinkedIn page, location and `logoUrl` (an existing one is returned, its empty fields filled: found by its website when you send one, else by name). | free |
-| `create_job` | A job from a pasted or described JD, optionally for a client (created if new), with salary, fee or contract rates. | free |
-| `update_job` | A job's fields: JD, must-haves, status, priority, salary, fee, contract rates, client. Only pass what changes. | free |
+| `create_job` | A job from a pasted or described JD, optionally for a client (created if new), with salary, fee or contract rates, a `category` and `confidentialClient`. | free |
+| `update_job` | A job's fields: JD, must-haves, status, priority, salary, fee, contract rates, client, category, confidential client. Only pass what changes. | free |
 | `add_to_pipeline` | Existing people onto a job at its first stage (skips anyone already on it). | free |
 | `move_stage` | A pipeline entry to a new stage (by its value or its name, from `stages`), with a note, a rejection reason or the next action. | free |
 | `stage_save` | Add a pipeline stage, or rename, recolour or re-file one. A new hiring stage needs the `phase` it counts under. A built-in stage (`builtin` in `stages`) is only recoloured: only the workspace's own stages are renamed or re-filed. Admins and team leads. | free |
@@ -192,6 +192,9 @@ confirm with the user again and repeat the identical call with `approved_credits
 (or with the `confirm_token` it returned). Never approve on the user's behalf.
 
 ## Recipes
+
+**A confidential client.** A job with `confidentialClient: true` keeps its client in the CRM only: never name the
+client or its hiring manager in a job ad, a post or anything else public you write for it.
 
 **A JD comes in.** `create_job` (client by name) → `search_candidates` (free: who we already know) →
 `add_to_pipeline` the good ones → if that's thin, `source_candidates` with the job's `vacancyId` (paid, quote first)
