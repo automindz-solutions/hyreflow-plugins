@@ -36,6 +36,13 @@ Upload the file as LinkedIn delivered it. Don't open and re-save it in a spreads
 change its encoding or date format. LinkedIn includes a connection's email only when that person allowed
 it, so most rows carry a name, profile URL, company and position, and no email.
 
+Each member can have Hyreflow find the missing work emails for their own upload, for credits, under
+**Dashboard → LinkedIn network → Find missing emails**: they pick how many, see the estimated cost and
+confirm. It costs credits for the emails found (checking an address can cost a little even when it is
+rejected), and a connection is never looked up twice. The emails it finds come back in this tool's `email`.
+This is the user's step on the dashboard, not a tool call: point them to it when the people they want to
+reach have no email.
+
 ## 3. Search the team network
 
 Tool `linkedin_network`, method `search`. Two ways in:
@@ -70,7 +77,7 @@ same payload.
 | `offset` | where the page starts, default 0: pass the previous result's `next_offset` |
 
 At least one of `urls`, `q`, `company` or `title` is required. Each result is one person with `first_name`,
-`last_name`, `url`, `email` (often empty), `company`, `position`, and **`connected_via`**: the emails of the
+`last_name`, `url`, `email` (from a teammate's export or found by Hyreflow, often empty), `company`, `position`, and **`connected_via`**: the emails of the
 teammates connected to them. People known by more teammates come first. `has_more: true` means more people
 match: narrow the filters first. Page only when the user wants the full list, by repeating the same search
 with `offset` set to the result's `next_offset` until `has_more` is false. `uploaded_members` is the number of teammates whose connections were
