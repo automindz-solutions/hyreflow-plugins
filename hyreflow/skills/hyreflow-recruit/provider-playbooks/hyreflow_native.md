@@ -392,6 +392,8 @@ approved, or, if you approved nothing, within the amount Hyreflow would otherwis
 counting every fallback in the request (lookups that answered from this source don't count): past that it
 does not run and you get the error instead. A source that is only busy (too many calls at once) does not
 fall back: it returns "temporarily unavailable" with no `linkedin_profile` line, so wait and retry it.
+The quote covers the fallback: `credits_max` (describe) and `would_charge_credits_max` (dry run) are the
+most it can charge, and a confirmation asks about that figure, so approving it lets the fallback run.
 
 **If the call still returns an error (424) that says to use `linkedin_profile` instead, the source
 itself is down** (its allowance used up, or refusing calls, not set up or timing out), so further calls are
