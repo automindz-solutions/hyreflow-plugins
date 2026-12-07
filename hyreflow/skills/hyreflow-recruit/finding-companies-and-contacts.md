@@ -51,9 +51,8 @@ row it returns and the engine sizes each vendor page from `limit` — "find me 5
 > only). A value no provider maps (e.g. `lead`, `principal`) is reported in `_meta.seniority_not_bound`
 > with the canonical list. Whenever the ask names a level ("intermediate",
 > "senior hire", "working planners, not heads") or a job spec implies one, send the matching band —
-> don't leave it off. A provider that can't bind ANY of the values is **skipped, never run unfiltered**; the
-> contact database binds only `manager | director | vp | c_suite` and skips the whole ask when one value is
-> outside those (e.g. `["manager","head"]`), so the next provider answers. A web search
+> don't leave it off. A provider that can't bind ANY of the values is **skipped, never run unfiltered**,
+> so the next provider answers. A web search
 > can't prove a person's level, so a seniority query skips the web fallbacks while any database finds
 > someone. When the databases all find nobody (a company none of them covers), the web fallbacks run
 > once more without the level, and those rows carry `filters_relaxed: ["seniority"]`: check each
