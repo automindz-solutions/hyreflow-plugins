@@ -1,6 +1,6 @@
 ---
 name: hyreflow-crm
-description: "Hyreflow CRM, the recruiting CRM built into a Hyreflow workspace (only when the workspace has it switched on): jobs, candidates, client companies and contacts, pipelines, notes, tasks, lists and contractors, read with hyreflow_crm_search and changed with hyreflow_crm_execute. Read before using either tool."
+description: "Hyreflow CRM, the recruiting CRM built into a Hyreflow workspace (only when the workspace has it switched on): jobs, candidates, client companies and contacts, pipelines, notes, tasks, lists, saved views and contractors, read with hyreflow_crm_search and changed with hyreflow_crm_execute. Read before using either tool."
 ---
 
 # hyreflow-crm — the built-in recruiting CRM
@@ -72,6 +72,8 @@ Every write leaves a receipt in the CRM's run log. Reads don't.
 | `note_types` | The workspace's own kinds of note, e.g. Interview feedback. Pass a name as `type` to `add_note` to file a note under it. |
 | `lists` | The saved lists the caller can see, with counts. |
 | `list_entries` | The people or companies on one list, paged with `nextCursor`. |
+| `views` | The saved views of the CRM's lists (candidates, contacts, companies, jobs, deals, placements): each with its owner, whether it is shared and whether you can change it. With `list` and `fields: true` also that list's filter fields (type, operators, options, sortable) and columns. |
+| `view` | One saved view: its filters as `field[op]:value`, whether all or any must match, the sort, the columns shown in order and the hidden ones. |
 | `contractors` | Contractors on assignment, with rates, margin and latest timesheet. |
 | `contracts_ending` | Assignments ending within N days (the extension pipeline). |
 | `list_datasets` | The user's recent Hyreflow datasets (searches, enrichments, shortlists) that can be imported. |
@@ -114,6 +116,9 @@ Every write leaves a receipt in the CRM's run log. Reads don't.
 | `create_list` | A new list of candidates, contacts or companies, with fields of its own from a `template` (PROSPECTING, CONTACT_OUTREACH, MPC, TALENT_POOL) or as `fields`. | free |
 | `set_list_values` | A list's own fields for one person or company on it, by the fields' names (a select takes an option's name). | free |
 | `add_to_list` | People or companies onto a list. | free |
+| `view_create` | A saved view of a list: a name over filters, a sort and the columns to show, private unless `shared: true`. It opens in the app as if set by hand. | free |
+| `view_update` | A saved view changed in one call: `addFilters` / `removeFilters` keep the other filters, `filters` replaces them, `sort`, `show` / `hide` columns, `name`, `shared`. Only what you pass changes. | free |
+| `view_delete` | A saved view of yours. Without `confirm: true` it deletes nothing: ask the user, then call again. | free |
 | `remove_from_list` | People or companies off a list (the records stay). | free |
 | `log_timesheet` | A contractor's hours or days for one week. | free |
 | `approve_timesheet` | A submitted timesheet, so it can be invoiced. | free |
@@ -230,6 +235,14 @@ Then `set_work_history` with every role and school the CV lists, so the person's
 campaign on that dataset. Bring results back with `import_dataset`.
 
 **Lists.** `lists` to find one → `list_entries` to read it → `add_to_list` / `remove_from_list`.
+
+**Saved views.** A view is a list page's filters, sort and columns under a name. `views` with the list to find one by
+name → `view_update` to change it. "Add 'Is hyreflow user = No' to my Fred Hyreflow view" is one call:
+`{"viewId": "...", "addFilters": ["custom.is_hyreflow_user[is]:\"No\""]}`, and the other filters and the sort stay. Filters use the
+list's own fields and operators, not `query`'s: `jobTitle[contains]:"engineer"`, `owner[is]:"me"`, `company[contains]:"acme"`,
+`company.industries[is]:"FINTECH"`, `custom.<slug>[is]:"<option>"`. Each column filters under its own key and name. A select takes an option by value or name, a member `me`, an id or a name. Read the fields
+with `views` (`list`, `fields: true`) when unsure. `or(a,b)` is a group any of which matches. Columns are the keys `views`
+lists under `columns` (`@owner` and the like are the page's own). A shared view changes for everyone: say so before changing one.
 
 **Contractors.** `contracts_ending` for who to extend → `log_timesheet` per week → `approve_timesheet` once the
 client approved it.
