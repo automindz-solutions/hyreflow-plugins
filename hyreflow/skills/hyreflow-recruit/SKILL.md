@@ -1030,8 +1030,8 @@ for / when to reach for it*; the quirks live in the playbook. (Keep this list cu
   Summary: Use as the TrackerRMS ATS/CRM: search/create/update candidates (resources), jobs (opportunities), companies (clients) and contacts, and manage shortlists.
   Last reviewed: 2026-09-15
 - [vincere playbook](provider-playbooks/vincere.md)
-  Summary: Use as the Vincere ATS — search/get/create/update candidates and search jobs, companies and contacts.
-  Last reviewed: 2026-06-01
+  Summary: Use as the Vincere ATS/CRM — search/get/create/update candidates, create and update client companies and contacts, create jobs, add notes, and search jobs, companies and contacts.
+  Last reviewed: 2026-12-08
 - [wiza playbook](provider-playbooks/wiza.md)
   Summary: Use to reveal emails & phones and run prospect searches (includes the personal-email candidate channel).
   Last reviewed: 2026-06-02

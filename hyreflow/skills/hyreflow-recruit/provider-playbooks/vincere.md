@@ -1,6 +1,6 @@
 ---
 name: vincere
-description: "Read/write Vincere (recruiting ATS/CRM) via its v2 API — search/get/create/update candidates, search jobs/companies/contacts. Use when the user mentions Vincere, pushing candidates into the ATS, or reading jobs/companies. Connect it from Integrations with the Client ID and API key Vincere issued for your account."
+description: "Read/write Vincere (recruiting ATS/CRM) via its v2 API — search/get/create/update candidates, create/update companies and contacts, create jobs and notes, search jobs/companies/contacts. Use when the user mentions Vincere, pushing candidates into the ATS, or reading jobs/companies. Connect it from Integrations with the Client ID and API key Vincere issued for your account."
 ---
 
 # Vincere — Integration Meta Skill
@@ -14,9 +14,19 @@ HOW in `lib/vincere.py`.
 - **403** means Vincere refused access. Most often the API key doesn't match the Client ID Vincere issued for the account; otherwise check the connecting user's Vincere permissions. Don't retry.
 - **Limits:** Vincere allows 10 requests/second and 50,000/day per API key (429 beyond that).
 
-## Operations (paths CONFIRMED 2026-06-01; full spec signup-gated)
-Candidates: `search_candidates`, `get_candidate`, `create_candidate`, `update_candidate`. Reads: `search_jobs`, `get_job`, `search_companies`, `search_contacts`. Index: `reference/docs/vincere/raw/endpoints.md`.
-- **Jobs are `job` (NOT `position`)** in v2 — confirmed. Search paths carry a **trailing slash** (`/candidate/search/`).
+## Operations (paths from Vincere's OpenAPI spec, api.vincere.io/vapi.yaml v25.3.7.3)
+Candidates: `search_candidates`, `get_candidate`, `create_candidate`, `update_candidate`. Reads: `search_jobs`, `get_job`, `search_companies`, `search_contacts`. Writes: `create_company`, `update_company`, `create_contact`, `update_contact`, `create_position` (job), `create_comment` (note). Index: `reference/docs/vincere/raw/endpoints.md`.
+- **Jobs:** search and read use `job` (`/job/search/`, `job/{id}`); **creating a job is `POST /position`**, the only job-create path in the spec. Search paths carry a **trailing slash** (`/candidate/search/`).
+
+## Writing companies, contacts, jobs and notes
+Order: **company → contact → job**. Each create returns only `{"id": <int>}`; every method refuses a payload missing a required field before calling Vincere.
+- `create_company({"company_name": "Acme", "website": "acme.com"})` — `company_name` required. Creates are
+  not deduplicated: `search_companies` / `search_contacts` first and create only what is missing.
+- `create_contact({"company_id": 123, "first_name": "Ada", "last_name": "Lovelace", "email": "ada@acme.com", "job_title": "CTO"})` — `company_id` and `last_name` required; `registration_date` defaults to now (UTC, `yyyy-MM-dd'T'HH:mm:ss.SSS'Z'`).
+- `create_position({"job_title": "Data Engineer", "contact_id": 456, "job_type": "PERMANENT", "employment_type": "FULL_TIME"})` — `job_title` and `contact_id` (or `contact_external_id`) required. There is **no `company_id`**: the job takes its company from the contact, so create the contact first.
+- `create_comment({"main_entity_type": "CONTACT", "contact_ids": [456], "content": "Intro call booked"})` — a note on any record. `main_entity_type` is CANDIDATE, COMPANY, CONTACT, JOB or DEAL, with **exactly one id** in `candidate_ids` / `company_ids` / `contact_ids` / `position_ids` (JOB) / `deal_ids`. OTHER_MEETING, PERSONAL, PROJECT and JOB_LEAD take no id array. `insert_timestamp` defaults to now.
+- **`update_candidate` / `update_company` / `update_contact`: send only the fields to change.** Vincere's PUT is a FULL replace, so the adapter reads the live record, overlays your fields and PUTs the whole thing (2 calls); a field you leave out keeps its value. Setting a required field (`candidate_source_id`, `email`, `first_name`, `last_name`, `registration_date` for a candidate; `company_name`; `company_id`, `last_name`, `registration_date` for a contact) to blank is refused before any call. A record read with `get_*` can go back whole: its `id` and the read-only fields the PUT doesn't take (e.g. a company's `stage`, a candidate's `status_id`) are fine sent back unchanged, and changing one is refused before anything is written. Vincere's contact PATCH only changes `stage`, and companies have no PATCH, so neither is used.
+- No record delete is exposed.
 - **Search paths:** per the spec, `fl` (returned fields) and `sort` are **matrix params on the path** (`/candidate/search/fl=id,name;sort=created_date desc?q=...`), while `q`, `fq`, `start` and `limit` are query params. The `search_*` methods build that path from their `fl` / `sort` arguments, so pass them as arguments, e.g. `{"q": "skill:python#", "fl": "id,name,primary_email,current_job_title", "sort": "created_date desc", "limit": 50}`.
 
 ## Search queries (`q`)
@@ -58,26 +68,42 @@ name:david# AND (currency:singd# OR last_update:[2023-01-01 TO NOW]#)
 | Contacts at Acme | `company_name:acme#` |
 
 ## Guardrail
-Production ATS writes — pilot one, confirm, then bulk. A 401 that persists after the automatic refresh means the connection was revoked — reconnect it from Integrations.
+Production ATS writes — pilot one record before bulk, confirm it in Vincere, then send the rest. The candidate update and the company, contact, job and note writes are built from Vincere's spec and tested against mocked responses only, not yet a live tenant. A 401 that persists after the automatic refresh means the connection was revoked — reconnect it from Integrations.
 
 ## Handoff
-ATS write target: enriched candidates → `create_candidate`.
+ATS write target: enriched candidates → `create_candidate`; client companies and contacts → `create_company`, `create_contact`; roles → `create_position`; notes → `create_comment`.
 
 <!-- API-SURFACE:START (auto-generated by reference/_gen_api_surface.py — do not hand-edit) -->
 ## Callable surface
 Call via the CLI: `hyreflow tools execute vincere <method> --payload '{...}'` (preview with `--dry-run`; `hyreflow tools get vincere <method>` returns the live contract + cost). Only the methods listed below are callable.
 
-- `batch(method: str, calls: list, *, stop_on_error: bool = False) -> dict` — Batched get/search/update/create: run one method over many inputs, rate-limited. Each call is a value -> method(value), or {"args": [...], "kwargs": {...}} for multi-arg methods like update_candidate(id, payload). Destructive methods (delete) are refused. See lib/_base.run_ops.
+- `batch(method: str, calls: list, *, stop_on_error: bool = False) -> dict` — Batched get/search/update/create: run one method over many inputs, rate-limited. Each call is a value -> method(value), or {"args": [...], "kwargs": {...}} for multi-arg methods like update_candidate(id, {"email": ...}) (only the fields to change). Destructive methods (delete) are refused. See lib/_base.run_ops.
 - `create_candidate(payload: dict) -> Any` — POST /candidate — create a candidate.
 - `create_candidates_batch(payloads: list[dict], *, stop_on_error: bool = False) -> dict` — POST /candidate for many records, respecting VINCERE_RATE_LIMIT_RPM.
+- `create_comment(payload: dict) -> Any` — POST /activity/comment — a note; needs `content`, `main_entity_type` and exactly ONE id in the matching *_ids array.
+  - requires: content, main_entity_type
+  - example: `{"content":"Intro call booked","main_entity_type":"CONTACT","contact_ids":[6]}`
+- `create_company(payload: dict) -> Any` — POST /company — create a company; needs `company_name`; returns {"id"} (confirmed in vapi.yaml).
+  - requires: company_name
+  - example: `{"company_name":"Acme Ltd","website":"https://acme.io"}`
+- `create_contact(payload: dict) -> Any` — POST /contact — create a contact; needs `company_id` and `last_name`; returns {"id"}.
+  - requires: company_id, last_name
+  - example: `{"company_id":5,"first_name":"Ana","last_name":"Ng","email":"ana@acme.io"}`
+- `create_position(payload: dict) -> Any` — POST /position — create a job; needs `job_title` and `contact_id` (or `contact_external_id`); returns {"id"}.
+  - requires: job_title
+  - example: `{"job_title":"CTO","contact_id":6}`
 - `get_candidate(candidate_id: str, *, fields: str | None = None) -> Any`
+- `get_company(company_id: str) -> Any` — GET /company/{id} — the full company record (confirmed in vapi.yaml).
+- `get_contact(contact_id: str) -> Any` — GET /contact/{id} — the full contact record incl. registration_date (confirmed in vapi.yaml).
 - `get_job(job_id: str, *, fields: str | None = None) -> Any`
 - `search_candidates(q: str, *, fl: str | None = None, sort: str | None = None, **params) -> Any` — GET /candidate/search/ — `q` uses Vincere's `field:terms#` syntax; `fl`=returned fields, `sort`=e.g. "created_date desc".
 - `search_companies(q: str, *, fl: str | None = None, sort: str | None = None, **params) -> Any` — GET /company/search/.
 - `search_contacts(q: str, *, fl: str | None = None, sort: str | None = None, **params) -> Any` — GET /contact/search/.
-- `search_jobs(q: str, *, fl: str | None = None, sort: str | None = None, **params) -> Any` — GET /job/search/ — jobs are `job` in Vincere v2 (CONFIRMED — not `position`).
+- `search_jobs(q: str, *, fl: str | None = None, sort: str | None = None, **params) -> Any` — GET /job/search/ — CONFIRMED search path; creating a job is POST /position (create_position).
 - `set_id_token(id_token: str)` — Swap in a freshly-refreshed id_token (they expire after 1 h).
-- `update_candidate(candidate_id: str, payload: dict) -> Any`
+- `update_candidate(candidate_id: str, payload: dict) -> Any` — PUT /candidate/{id} — send only the fields to change; the live record is read and merged first.
+- `update_company(company_id: str, payload: dict) -> Any` — PUT /company/{id} — send only the fields to change; the live record is read and merged first.
+- `update_contact(contact_id: str, payload: dict) -> Any` — PUT /contact/{id} — send only the fields to change; the live record is read and merged first.
 
 <!-- API-SURFACE:END -->
 
