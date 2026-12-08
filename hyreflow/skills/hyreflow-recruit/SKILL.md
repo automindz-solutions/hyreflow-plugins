@@ -898,7 +898,7 @@ for / when to reach for it*; the quirks live in the playbook. (Keep this list cu
   Summary: Use as a pharma/biotech/CRO hiring-signal source — find recruiting trials by sponsor/condition/phase and track changes that precede hiring (free, no key).
   Last reviewed: 2026-06-01
 - [crelate playbook](provider-playbooks/crelate.md)
-  Summary: Use as the Crelate ATS/CRM — read contacts (candidates and client contacts), jobs, companies and notes, create and update contacts, put a contact on a job's pipeline at a stage, and add notes.
+  Summary: Use as the Crelate ATS/CRM — read contacts (candidates and client contacts), jobs, companies and notes, create and update contacts, companies and jobs, put a contact on a job's pipeline at a stage, and add notes.
   Last reviewed: 2026-10-14
 - [emailbison playbook](provider-playbooks/emailbison.md)
   Summary: Use to build and launch cold-email campaigns on the client's own EmailBison instance: sequence, schedule, mailboxes, leads, custom fields.
