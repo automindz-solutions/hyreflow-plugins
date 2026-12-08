@@ -892,7 +892,7 @@ for / when to reach for it*; the quirks live in the playbook. (Keep this list cu
   Summary: Use as the Bullhorn ATS read/write target — search & query entities, and get/create/update candidates, jobs, companies and contacts.
   Last reviewed: 2026-06-01
 - [carerix playbook](provider-playbooks/carerix.md)
-  Summary: Use as the Carerix ATS/CRM — read candidates, vacancies, companies, contacts, matches and notes, create candidates (with Carerix's duplicate detection) and notes, and update a match's pipeline status.
+  Summary: Use as the Carerix ATS/CRM — read candidates, vacancies, companies, contacts, matches and notes, create candidates (with Carerix's duplicate detection), companies, contacts, vacancies (jobs) and notes, update a candidate, company, contact or vacancy, and update a match's pipeline status.
   Last reviewed: 2026-09-30
 - [clinicaltrials playbook](provider-playbooks/clinicaltrials.md)
   Summary: Use as a pharma/biotech/CRO hiring-signal source — find recruiting trials by sponsor/condition/phase and track changes that precede hiring (free, no key).
