@@ -71,11 +71,13 @@ See [`recruit-crm-rate-limits.md`](recruit-crm-rate-limits.md) for the full cont
   - `create_contacts_batch(payloads)`
   - `create_companies_batch(payloads)`
 - For 1,000+ records, chunk the input (e.g. 50–200 per call) and use the returned `failed` list to retry.
+- Writes (creates, updates, notes) are re-sent only after a 429. A failure that says "the write may have applied" (a 5xx, a dropped connection) may already be saved: check Recruit CRM before you resend that row.
 
 ## 6) Resource groups covered
 
 - **Candidates** — create / search / update
 - **Companies & contacts** — create / update (primary target for enriched-lead pushes)
+- **Notes** — `create_note` on a candidate, company, contact, job or deal (`description`, `related_to` slug, `related_to_type`; note type ids from `list_note_types`). Built from the API reference and not yet piloted against a live account: pilot one record before bulk. No note delete here: remove a wrong note in Recruit CRM.
 - **Jobs** — list / `jobs/search`, assign candidates
 - **Pipeline & custom fields** — hiring-stage moves, deals, read/write custom fields
 
@@ -99,6 +101,9 @@ Call via the CLI: `hyreflow tools execute recruit_crm <method> --payload '{...}'
 - `create_contact(payload: dict) -> dict` — POST /v1/contacts — create a contact. Required: `first_name`, `last_name`.
 - `create_contacts_batch(payloads: list[dict], *, stop_on_error: bool = False) -> dict` — POST /v1/contacts (repeated, rate-limited). See create_candidates_batch.
 - `create_job(payload: dict) -> dict` — POST /v1/jobs — create a job. Required: name, number_of_openings, company_slug, contact_slug, job_description_text, currency_id. job_status: 0 Closed/1 Open/2 On-Hold/ 3 Cancelled (or custom id). File field job_description_file needs multipart (not handled).
+- `create_note(payload: dict) -> dict` — POST /v1/notes — add a note to a record. Required: `description`, `related_to` (the record's slug), `related_to_type` (candidate, company, contact, job or deal). Optional: `note_type_id` (ids from `list_note_types`), `associated_candidates` / `_companies` / `_contacts` / `_jobs` / `_deals` (comma-separated slugs), `collaborator_user_ids` / `collaborator_team_ids` (comma-separated ids), `enable_auto_populate_teams`, `created_by` / `updated_by` (user ids). Returns the created note (flat object, no `data` envelope).
+  - requires: description, related_to, related_to_type
+  - example: `{"description":"Will be open for offers after 2 months","related_to":"23123","related_to_type":"candidate","note_type_id":1}`
 - `get_candidate(slug: str) -> dict` — GET /v1/candidates/{slug} — single candidate by slug.
 - `get_candidate_hiring_pipelines() -> Any` — GET /v1/hiring-pipelines — pipelines + stage IDs (needed for hiring-stage moves).
 - `get_candidate_hiring_stages(slug: str) -> Any` — GET /v1/candidates/{slug}/hiring-stages — all jobs+stages for the candidate.
@@ -110,6 +115,7 @@ Call via the CLI: `hyreflow tools execute recruit_crm <method> --payload '{...}'
 - `list_contacts(sort_by: str = 'updatedon', sort_order: str = 'desc', limit: int = 100) -> Iterator[dict]` — GET /v1/contacts — iterate all contacts.
 - `list_custom_fields(entity: str = '') -> Any` — GET /v1/custom-fields[/{entity}] — custom field IDs. entity e.g.
 - `list_jobs(sort_by: str = 'updatedon', sort_order: str = 'desc', limit: int = 100) -> Iterator[dict]` — GET /v1/jobs — iterate all jobs.
+- `list_note_types() -> Any` — GET /v1/note-types — note type ids and labels (the `note_type_id` for create_note).
 - `search_candidates(*, custom_fields: list[dict] | None = None, **filters) -> Iterator[dict]` — GET /v1/candidates/search — query filters + optional custom_fields body.
 - `search_companies(*, custom_fields: list[dict] | None = None, **filters) -> Iterator[dict]` — GET /v1/companies/search. Filters: company_name, company_slug, owner_email, owner_id, owner_name, created_from/to, updated_from/to, marked_as_off_limit, exact_search. custom_fields body: [{field_id, filter_type, filter_value}].
 - `search_contacts(*, custom_fields: list[dict] | None = None, **filters) -> Iterator[dict]` — GET /v1/contacts/search — query filters + optional custom_fields body.

@@ -40,6 +40,7 @@ us](mailto:support@hyreflow.ai) and we'll see about raising it to match.
 
 - Always **pilot with 1–5 records** (`--rows 0:1` or a tiny `payloads` list) and inspect the response before scaling.
 - The batch helper does **not** stop on the first error by default (`stop_on_error=false`). It collects every failure so you can retry the failed slice without reprocessing successes.
+- Writes (creates, updates, notes) are re-sent only after a 429. A failure that says "the write may have applied" (a 5xx, a dropped connection) may already be saved: check Recruit CRM before you resend that row.
 - Read `X-RateLimit-Remaining` when it is zero and back off before the next chunk; the adapter paces automatically but a manual pause is a safe fallback.
 
 ## Bulk push from an enriched CSV
