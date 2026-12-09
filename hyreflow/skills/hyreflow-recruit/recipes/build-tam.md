@@ -31,7 +31,7 @@ RESOLVE ICP (cascade) → SOURCE companies  [A firmographic-filter ‖ B people-
 ---
 
 ## STEP 0 — Resolve the ICP (cascade, best → worst)
-1. **`ICP.md` exists** (built by `/icp` at onboarding, in the client dir) → use it. Best. Without one, the second brain's ICP page (`hyreflow_knowledge_index`, then `hyreflow_knowledge_read`, MCP only) works the same: confirm a `draft` page with the user first.
+1. **`ICP.md` exists** (built by `/icp` at onboarding, in the client dir) → use it. Best. Without one, the second brain's ICP page (`hyreflow_knowledge_brief`, MCP only) works the same: confirm a `draft` page with the user first.
 2. **Else: derive from seeds.** Ask for an **active-client list / Dream-100 / CSV**, or pull the client's
    existing accounts from their ATS (`recruit_crm.list_companies` · `recruiterflow.list_clients` ·
    `vincere.search_companies` · `jobadder.find_companies` · bullhorn `query("ClientCorporation")`). Then

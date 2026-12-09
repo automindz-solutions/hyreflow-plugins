@@ -18,7 +18,7 @@ hosted AI model call. Credits are spent only on the downstream enrichment of *pa
 ## Inputs
 - Mode: `broad` (whole market) or `targeted` (one or more named employers).
 - `when` window (default `7d`; `30d` for a named company).
-- The client's ICP (for the qualify gate): `ICP.md` when it exists, else the second brain's ICP page (`hyreflow_knowledge_index`, MCP only). Per-client data, not in this skill.
+- The client's ICP (for the qualify gate): `ICP.md` when it exists, else the second brain's ICP page (`hyreflow_knowledge_brief`, MCP only). Per-client data, not in this skill.
 
 ## Step 1 — Sweep the feeds (`layoffsignal`, native — free)
 ```bash

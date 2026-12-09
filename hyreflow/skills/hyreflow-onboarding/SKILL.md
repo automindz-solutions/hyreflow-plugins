@@ -19,9 +19,9 @@ thing should take a couple of minutes.
 
 1. **Check for a second brain.** The `start` call may have returned `brain` (Hyreflow reading their
    company's website: the one they gave on the setup page, else their work email's domain). Then:
-   - **`status: "done"`:** call `hyreflow_knowledge_index`, open the top candidate persona with
-     `hyreflow_knowledge_read`, and say it back in one line, for example "Hyreflow read acme.example.com and
-     the person you hire for most looks like <persona>: right?". If they confirm, run step 3's people
+   - **`status: "done"`:** call `hyreflow_knowledge_brief` once (it carries the candidate personas, each
+     with its Search filter), take the top persona, and say it back in one line, for example "Hyreflow read
+     acme.example.com and the person you hire for most looks like <persona>: right?". If they confirm, run step 3's people
      search with a payload built from the persona's Search filter note, and skip the question below.
      If that persona was a `draft`, also set it `status: "active"` with `hyreflow_knowledge_write`: they
      just confirmed it. If not, ask the question below.

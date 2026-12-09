@@ -23,7 +23,7 @@ funding raised →  ICP check    →     hiring managers   →    work email    
 ```
 
 ## Inputs the agent needs (ask if missing)
-- **ICP** — the client's `ICP.md` (built once by `/icp`, lives in the client workspace), else the second brain's ICP page (`hyreflow_knowledge_index`, MCP only), or quick firmographics.
+- **ICP** — the client's `ICP.md` (built once by `/icp`, lives in the client workspace), else the second brain's ICP page (`hyreflow_knowledge_brief`, MCP only), or quick firmographics.
 - **Funding window + round types** — e.g. Series A+ in the last 90 days (default below).
 - **BD persona** — which titles to reach (e.g. founder / VP Eng / Head of Talent / hiring manager). Not a hard
   filter list — the intent ("who signs off on using a recruiter").
