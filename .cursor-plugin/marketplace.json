@@ -12,7 +12,7 @@
       "name": "hyreflow",
       "source": "./hyreflow",
       "description": "Source, enrich, qualify, sequence, and push candidates to your ATS from your agent. Drives the Hyreflow CLI.",
-      "version": "1.1.102",
+      "version": "1.1.103",
       "category": "productivity",
       "keywords": [
         "recruiting",
