@@ -22,7 +22,7 @@ member changes the campaigns they own and the ones nobody owns: a change to a co
 its owner, an admin or a team lead can make it. A member's campaign goes out as that member: its `sender` and
 `mailboxIds` are their own or ones nobody has been assigned yet (each mailbox belongs to one member of the team, set
 on the Senders and mailboxes page; there are no team mailboxes), and it needs one of them before
-`campaign_launch` (with none, email would go out from every mailbox of the team). LinkedIn steps need a `sender`
+`campaign_launch` (with none, email would go out from every mailbox of the team). A new campaign starts with the member's own `sender` when they have one with a mailbox, and a copy keeps its source's `sender` when the member may send as it. LinkedIn steps need a `sender`
 whatever mailboxes are picked: they go out as the sender, and with none from every LinkedIn account of the team. Nor does a member rewrite the
 steps of a campaign that goes out as a colleague, or of a running one with neither (an admin may start one so): it is
 theirs to change once it has their own `sender`, which the same `campaign_update` may set along with the change. A reply (`inbox_reply`), a status
@@ -53,9 +53,9 @@ asked for that send in this conversation; a draft, a preview or a test is never 
 | `setup` | What setup includes and the link where the user sets it up. Setup itself happens in the app. |
 | `senders` | Who campaigns can send as: each sender's mailboxes and LinkedIn account. |
 | `mailboxes` | Every sending mailbox: sender name, daily limit, warm-up and health, signature. |
-| `campaigns` | Campaigns, newest first, with status and results. |
+| `campaigns` | Campaigns, newest first, with status, type (CANDIDATES or CLIENTS), job and results. |
 | `campaign_get` | One campaign: its steps, sending window, settings, chosen mailboxes (null = every ready one), what blocks launch, results. |
-| `campaign_leads` | Everyone on a campaign: their step, next send, status. |
+| `campaign_leads` | Everyone on a campaign: their step, next send, status, and what a waiting person lacks (`waitingFor`). |
 | `campaign_preview` | Every step rendered for real people, to check personalisation before launch. |
 | `inbox_list` | Replies across campaigns, newest first, filterable by reply status or campaign. |
 | `inbox_thread` | One conversation's messages. Reading leaves it unread. |
@@ -65,10 +65,10 @@ asked for that send in this conversation; a draft, a preview or a test is never 
 
 | Method | What it does |
 |---|---|
-| `campaign_create` | A DRAFT campaign (nothing sends): steps, or the 3-email starter template, or empty. |
-| `campaign_update` | A campaign's name, steps, sender, audience list, settings, sending window and mailboxIds, also while it is sending (not once finished or archived). |
+| `campaign_create` | A DRAFT campaign (nothing sends): steps, or the 3-email starter template, or empty. `type` is CANDIDATES or CLIENTS (client BD): a job's campaign is CANDIDATES unless you say otherwise. |
+| `campaign_update` | A campaign's name, type (CANDIDATES or CLIENTS), steps, sender, audience list, settings, sending window and mailboxIds, also while it is sending (not once finished or archived). |
 | `campaign_duplicate` | A copy of a campaign as a new draft, without its people. |
-| `campaign_add_people` | CRM people onto a campaign (do-not-contact and unreachable are skipped). confirm on a sending one. |
+| `campaign_add_people` | CRM people onto a campaign (do-not-contact, unreachable and people missing a lead detail the steps use outside `{{#if}}` are skipped; `campaign_launch` of a list waits until nobody on it misses one). confirm on a sending one. The result carries `wrongType: n` when n of them are the other kind than the campaign's type (a client contact in a candidates campaign, a candidate in a client BD one): they are added all the same, so tell the user. |
 | `campaign_set_variables` | Per-person values for the campaign's custom variables. |
 | `campaign_remove_people` | People off a campaign: their remaining steps are cancelled. |
 | `campaign_leads_action` | Pause, resume or remove chosen people (personIds): a paused person's steps and email follow-ups wait until resume. **Sends** on resume when the campaign is sending (`confirm: true`). |
@@ -99,6 +99,15 @@ the app.
 own lines as custom variables) → `campaign_add_people` with the CRM person ids → `campaign_set_variables` →
 `campaign_preview` and show the user → `campaign_send_test` to the user's own address → `campaign_launch` with
 `confirm: true` only on the user's go.
+
+**A campaign for a job.** `campaign_create` with `vacancyId`: the starter names the job with `{{job.title}}` and
+`{{job.location}}` (also `{{job.company}}`), the same for everyone on it, while `{{jobTitle}}`, `{{companyName}}` and
+`{{location}}` are each person's own. A step that names a job detail the campaign's job lacks holds everyone it
+reaches until the job has it (or the text sits inside `{{#if job.location}}...{{/if}}`): on a draft they are not added and the
+launch waits, on a sending campaign they wait at that step and go on once the job has it. A person's own detail
+(`{{companyName}}`, `{{jobTitle}}`, `{{location}}`, `{{lastName}}`) that a step names and they lack works the same: not added to a
+draft, and on a sending campaign they wait at that step until it is filled on their record or as their value on the campaign.
+`campaign_leads` names what each waiting person lacks (`waitingFor`). A missing per-person text (`{{message1}}`) still stops them.
 
 **Fix copy before it goes out.** `campaign_pause` → `campaign_update` or `campaign_set_variables` →
 `campaign_resume` with `confirm: true` on the user's go.
