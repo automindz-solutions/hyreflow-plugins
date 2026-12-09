@@ -374,7 +374,8 @@ call this directly only when you want this one source's full record for a single
 Returns `{success, profile, message}`. `profile` carries `full_name`, `headline`, `about`, `location`,
 `country`, `is_open_to_work`, `is_hiring`, `experience[]` (newest first: `company`, `title`, `start`/`end`
 as `YYYY-MM`, `is_current`, plus `location`, `employment_type`, `description`, `company_linkedin_url`,
-`company_industry`, `company_size`), `education[]` (`school`, `degree`, `field_of_study`, `start`, `end`),
+`company_industry`, `company_size`, `company_logo_url`), `education[]` (`school`, `degree`, `field_of_study`,
+`start`, `end`, `school_linkedin_url`, `logo_url`; a logo address expires after some weeks, so never save it as a lasting link),
 `skills`, `certifications` and `languages`. **No email or phone** — it is safe on candidate rows. A URL
 that resolves to no profile comes back `success: false`, `profile: null`, and is still one charged
 request, so check the URL before spending it.
@@ -387,7 +388,7 @@ request, so check the URL before spending it.
 price when a profile is found, plus any source on the way that bills a miss (`fallback.charged`). A
 "no profile found" answer never falls back: it is an answer. Fields only this source carries (`username`, `urn`, `first_name`/`last_name`, `country`, `photo_url`, `is_open_to_work`,
 `is_hiring`, `languages`, a role's `location`/`employment_type`/company page/industry/size, and a school's
-`field_of_study` and dates) come back empty from another source. The fallback stays within what you
+page, `field_of_study` and dates) come back empty from another source. The fallback stays within what you
 approved, or, if you approved nothing, within the amount Hyreflow would otherwise ask you to confirm,
 counting every fallback in the request (lookups that answered from this source don't count): past that it
 does not run and you get the error instead. A source that is only busy (too many calls at once) does not
