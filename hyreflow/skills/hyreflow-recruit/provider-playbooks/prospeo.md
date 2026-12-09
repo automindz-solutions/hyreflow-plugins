@@ -123,8 +123,10 @@ Enrichment layer (**work email**): shortlist → Prospeo for work emails/phones 
   `reference/tool-registry.json`, in Hyreflow credits — budget against `hyreflow billing balance`: every
   reveal bills per result (`enrich_person`, `bulk_enrich_person`, `enrich_company`, `bulk_enrich_company`
   + the deprecated wrappers), a higher rate with `enrich_mobile=True`
-  (`cost.credits_max`) — but only when a mobile actually comes back: a `free_enrichment` response or one
-  whose mobile is `unavailable` settles at 0 or the base email rate, never the mobile rate;
+  (`cost.credits_max`) — but only when a mobile actually comes back: one whose mobile is `unavailable`
+  settles at the base email rate, never the mobile rate. A record your own workspace paid for in the last 60 days
+  is free to pull again (up to the tier it paid: an email-only record still bills a new mobile); any other
+  repeat (`free_enrichment: true`, or a bulk batch reporting `total_cost: 0`) bills every record it delivered;
   `search_person`/`search_company`/`domain_search` bill **0.4 credits per request**
   (masked preview, one charge per page of up to 25 results); `search_suggestions` bills **0.1 credits**
   on a direct call (free when it resolves inside a `people_search` waterfall); free = `account_information`.
