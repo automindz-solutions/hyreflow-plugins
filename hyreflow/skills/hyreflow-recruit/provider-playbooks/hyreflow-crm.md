@@ -44,6 +44,10 @@ Every write leaves a receipt in the CRM's run log. Reads don't.
   hiring), the job it is about, any number of client contacts and candidates, and the placements it closed. A deal links
   to a job. It is never converted into one.
 - **Owner**: every record has one (`ownerId`), the recruiter who looks after it.
+- **Intake questions**: what a recruiter asks on a screening call. The workspace keeps a library of standard questions (`intake_questions`), and each job
+  has its own ordered list (`set_job_intake_questions`): standard questions it chooses to use, by id, and questions of its own. A change to a standard
+  question shows on every job that uses it. A job that has never set its list asks every standard question. The five types are SHORT_TEXT, LONG_TEXT,
+  RATING (1 to 5), YES_NO and CHOICE (one of its options). Candidates' answers are filled in on the candidate's page, not through these methods.
 - Notes and tasks hang off a person, job, company or pipeline entry.
 
 ## Methods
@@ -70,6 +74,7 @@ Every write leaves a receipt in the CRM's run log. Reads don't.
 | `introductions` | Introductions with their outcome and why. With a `personId`: the companies a candidate was introduced to, or the candidates introduced to a contact. With a `companyId` or several `companyIds`: the candidates introduced there. With no id: all of them in one call. The ones not sent yet come first, then the newest sent; `sent: false` reads only those. Filter by `outcome` (INTERESTED shows which profiles companies liked), `since` and `olderThanDays`: `outcome` OPEN with `olderThanDays` 7 is every introduction with no answer after a week. Read them once, not company by company. More than `limit` (50, at most 200): `more` is true, read on with `offset` set to `next`. |
 | `stages` | The workspace's own pipeline stages, in order: the hiring stages of a job and the stages of a deal. `value` is what records store and what `move_stage` and a filter take, `phase` what a hiring stage counts as (two interview rounds are both INTERVIEW). Read it before you move or filter by stage: a workspace adds, renames and removes stages. |
 | `note_types` | The workspace's own kinds of note, e.g. Interview feedback. Pass a name as `type` to `add_note` to file a note under it. |
+| `intake_questions` | The workspace's standard intake questions (id, label, type, options, hint, how many jobs use each). With `vacancyId`: that job's ordered list as a candidate sees it, and the standard questions it leaves out. A job that has not set its list asks every standard question. |
 | `lists` | The saved lists the caller can see, with counts. |
 | `list_entries` | The people or companies on one list, paged with `nextCursor`. |
 | `views` | The saved views of the CRM's lists (candidates, contacts, companies, jobs, deals, placements): each with its owner, whether it is shared and whether you can change it. With `list` and `fields: true` also that list's filter fields (type, operators, options, sortable) and columns. |
@@ -92,6 +97,10 @@ Every write leaves a receipt in the CRM's run log. Reads don't.
 | `stage_reorder` | Pipeline stages in a new order: any open stage anywhere, across phases (e.g. Screening above Contacted). The end stages stay last. Admins and team leads. | free |
 | `stage_remove` | Remove a pipeline stage. Records in it move to `moveTo`: say how many and ask first. Only the workspace's own stages are removed: a built-in stage, end stages included, stays. A removal that stopped half way is finished by giving the stage's value again. Admins and team leads. | free |
 | `stage_reset` | The default stages of a pipeline back as they were. Stages the workspace added stay. Admins and team leads. | free |
+| `save_intake_question` | Add a standard intake question, or change one by `id` (naming only what changes). A change reaches every job that uses it. Admins and team leads. | free |
+| `remove_intake_question` | Remove a standard intake question: jobs stop asking it, and an intake already marked done keeps it. Admins and team leads. | free |
+| `reorder_intake_questions` | The standard intake questions in a new order. Admins and team leads. | free |
+| `set_job_intake_questions` | A job's whole ordered intake list, replacing its own: `{standardId}` entries for standard questions, `{id?, label, type, options?, hint?}` for the job's own. A standard question left out is not asked on that job. Read it with `intake_questions` first. | free |
 | `create_placement` | A hire from a pipeline entry: perm (salary, fee) or contract (pay and bill rate). Linked to the candidate, the job, its company, its hiring manager and its deal. | free |
 | `create_introduction` | A candidate introduced to a company with no job open: the candidate, the company, the contacts it went to, a note. One record per company. Not for a candidate on a client's job: that is the job's pipeline. Pass `sent: false` when the message is still a draft: it shows as Not sent yet until `mark_introduction_sent`. Never record a draft as sent. A candidate marked do not contact is refused. A sequence message to a contact it went to marks it sent only when the message (the lead's copy or the step's wording) names the candidate, first and last name; a positive reply sets it INTERESTED the same way, when the campaign it answers names the candidate. | free |
 | `mark_introduction_sent` | An introduction recorded with `sent: false` has gone out: it gets its date. | free |
