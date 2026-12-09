@@ -127,7 +127,7 @@ Every write leaves a receipt in the CRM's run log. Reads don't.
 | `set_list_values` | A list's own fields for one person or company on it, by the fields' names (a select takes an option's name). | free |
 | `add_to_list` | People or companies onto a list. | free |
 | `view_create` | A saved view of a list: a name over filters, a sort and the columns to show, private unless `shared: true`. It opens in the app as if set by hand. | free |
-| `view_update` | A saved view changed in one call: `addFilters` / `removeFilters` keep the other filters, `filters` replaces them, `sort`, `show` / `hide` columns, `name`, `shared`. Only what you pass changes. | free |
+| `view_update` | A saved view changed in one call: `addFilters` / `removeFilters` keep the other filters, `filters` replaces them, `sort`, `show` / `hide` columns, `name`, `shared` (`true` shares it with everyone, `false` makes it private: its owner either way, and an admin or team lead can also make a shared view private). Only what you pass changes. | free |
 | `view_delete` | A saved view of yours. Without `confirm: true` it deletes nothing: ask the user, then call again. | free |
 | `remove_from_list` | People or companies off a list (the records stay). | free |
 | `log_timesheet` | A contractor's hours or days for one week. | free |
