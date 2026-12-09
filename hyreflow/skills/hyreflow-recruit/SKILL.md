@@ -130,6 +130,7 @@ tool/endpoint for each step inside that workflow.
 - **L1 — `SKILL.md`** (this file): router — decision model, guardrails, credit/approval gates, where to read next.
 - **L2 — `recruiter-craft.md`**: always-on — recruiter voice/vocabulary + the full-funnel behaviour canon (what to do next, and why); recipes point back to it.
 - **L2 — `references/*.md`**: cross-cutting *how* — `provider-precedence.md`, `async-jobs.md`, `architecture.md`, `cost-card.md`, `env-vars.md`, `second-brain.md` (which brain notes to read per task, and the save offer), `recruiter-playbooks/` (Boolean/X-ray craft + corpus intake).
+- **L2 — `references/role-briefs.md`**: one open role's brief (why it's open, must-haves, search filter) as a note on its job in the CRM, not in the brain — read before a shortlist or sourcing for that role, saved only with the user's yes.
 - **L2 — `references/client-preferences.md`**: one note per client in the brain's `Clients` group — read before building for that client, saved only with the user's yes.
 - **L2 — `references/voice-notes.md`**: one note per recruiter in the brain's `Voices` group — their writing style, built from their own sent emails only when they ask, read before drafting their outreach.
 - **L2.5 — `recipes/*.md`**: step-by-step task playbooks — when one matches, **follow it as your plan**.
@@ -147,6 +148,7 @@ filter and pulling the entire DB). Reading more than one is normal and encourage
 | When the task is… | Read first |
 |---|---|
 | Any shortlist, sourcing, outreach or BD task **for a named client** ("for Acme") | [`references/client-preferences.md`](references/client-preferences.md) (read that client's note first and apply it), then the task's own doc below |
+| A shortlist or sourcing task **for a named open role** ("our Data Engineer job"), or the user pastes a role's brief | [`references/role-briefs.md`](references/role-briefs.md) (read the job's `Role brief` note in the CRM first and apply it), then the task's own doc below |
 | The user asks to **run Hyreflow onboarding** / get started (their first prompt) | call `hyreflow_onboarding` and follow what it returns; the same text is the **`hyreflow-onboarding`** skill |
 | Talk like a recruiter / what's the better next move / reframe recruitability | [`recruiter-craft.md`](recruiter-craft.md) (voice + vocabulary + full-funnel behaviour canon) |
 | Construct a **Boolean / X-ray** search string | [`references/recruiter-playbooks/boolean-search.md`](references/recruiter-playbooks/boolean-search.md) (operators, `site:` X-ray, mapping onto `people_search`) |

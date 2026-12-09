@@ -12,6 +12,8 @@ capabilities below — not a hard-coded pipeline.
 
 > **Shortlist for a named client?** Read that client's note first and apply it:
 > [`../references/client-preferences.md`](../references/client-preferences.md).
+> Shortlist for a named role? Read, or offer to save, its brief on the job in the CRM:
+> [`../references/role-briefs.md`](../references/role-briefs.md).
 
 > **Key rule:** the **competitor leg is an ADD-ON that *prioritizes*, never an exclusive filter.** You always run
 > the general search; competitor-sourced candidates are *boosted to the top* because they carry the domain logic

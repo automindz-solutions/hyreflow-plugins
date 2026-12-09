@@ -63,7 +63,8 @@ something durable about their agency ("we never place contractors", "our best pr
   the id and every note in it stay. Changing one note's `folder` with `hyreflow_knowledge_write` moves only
   that note into another folder, so never rename a folder by rewriting each note's folder.
 - Never save one-off job details (a single role, a single deadline) or personal data about a candidate or
-  contact. The brain holds patterns, not records.
+  contact. The brain holds patterns, not records. A single role's brief goes on its job in the CRM:
+  [`role-briefs.md`](role-briefs.md).
 - It is shared: every teammate's agent reads a saved note at once. That is why the user sees the exact text first.
 - When the write returns `action: "pending"`, the user is a member and the note is NOT saved yet: tell them the
   change is waiting for the workspace owner or an admin to approve it on the Knowledge page, and that the note

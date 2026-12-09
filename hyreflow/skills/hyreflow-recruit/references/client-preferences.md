@@ -5,6 +5,9 @@ Keep one note per client in the second brain, read it before you build for that 
 tells you more. The CLI has no second brain: there, keep a `clients.md` next to `ICP.md` in the project folder (not in a
 `hyreflow/data/` task folder) with the same bullets and the same rules.
 
+> **A specific open role** ("Senior SRE for Acme", a pasted brief or JD) gets its brief as a note on the job in
+> the CRM, not in this note: read [`role-briefs.md`](role-briefs.md).
+
 ## The note
 
 - Folder `Clients` (a member may have renamed it: then the folder the other `client`-tagged notes are in), tag

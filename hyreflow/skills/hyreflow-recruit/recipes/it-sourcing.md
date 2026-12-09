@@ -4,6 +4,9 @@ Source engineers for an IT role using **two parallel legs** — **GitHub** (free
 **people-DBs** (breadth: devs not on GitHub + employer context) — merge, qualify against the JD, and deliver a
 candidate shortlist with a rich dossier. A pattern the agent composes; not a hard-coded pipeline.
 
+> **Sourcing for a named role?** Read its brief on the job in the CRM first and, when the user gives a brief
+> with none saved, offer to save one: [`../references/role-briefs.md`](../references/role-briefs.md).
+
 > **Engine-routed (SKILL.md → Execution model):** every method below runs as
 > `hyreflow tools execute <provider>_<method>` — e.g. GitHub `search_users` → `hyreflow tools execute
 > github_search_users`. The engine holds the keys server-side. **Do not** check your local env for keys,
