@@ -16,7 +16,7 @@ Use the first source that has an answer, in this order:
 1. **What the user says in this conversation**: a template they paste, a length, a tone, a sign-off, a
    language, "no questions as the ask".
 2. **Their saved preferences**: `ICP.md` when it exists, else the messaging and persona notes in their
-   knowledge base (`hyreflow_knowledge_index` → `hyreflow_knowledge_read`, MCP only). Templates, voice and
+   knowledge base (`hyreflow_knowledge_brief`, MCP only). Templates, voice and
    tone notes the user or their team saved there count as theirs.
 3. **This file**, for anything neither of the above covers.
 

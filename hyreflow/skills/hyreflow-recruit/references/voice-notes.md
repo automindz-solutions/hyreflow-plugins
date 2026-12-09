@@ -8,7 +8,8 @@ sections and the same rules.
 
 ## Who the user is
 
-The tools do not tell you who is chatting. The user's email is the address their mail connector is signed in as,
+`hyreflow_knowledge_brief` finds the user's note by their Hyreflow account email; pass `email` only for the user's
+own other address. Otherwise the user's email is the address their mail connector is signed in as,
 or the one they give when you ask once in this chat ("Which email do you send outreach from?"). Never pick a
 member's note by guessing: with no email, use `voice-team`.
 
@@ -21,7 +22,9 @@ member's note by guessing: with no email, use `voice-team`.
   included) at most 100 characters.
 - `voice-team` is reserved for the team default (title `Voice: team`, set by the workspace owner): a member whose
   slug would be `voice-team` uses `voice-team-member` instead.
-- Only a note tagged `voice` whose title is `Voice: <the user's email>` is the user's note. Find it in
+- Only a note tagged `voice` whose title is `Voice: <the user's email>` is the user's note. The brief
+  (`hyreflow_knowledge_brief`) returns it as `voice`, matched by the `email` you pass, then their account email: pass `email` only for the
+  user's own other address (never a colleague's mailbox), and a `voice-team` result means no note matched. To write one, find it in
   `hyreflow_knowledge_index` by that tag and title, and use the slug it has: two emails can give one slug
   (`jane.doe@` and `jane-doe@`), so the second one gets a short suffix (`voice-jane-doe-2`). Never read or write a
   note whose title is another email.

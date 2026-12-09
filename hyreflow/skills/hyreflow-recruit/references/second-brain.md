@@ -28,13 +28,20 @@ and is their own words, so use it.
 
 ## How to read
 
-1. `hyreflow_knowledge_index` once.
-2. `hyreflow_knowledge_read` only the notes in the matching row that fit this role, client or persona (from the
-   index titles), not every note in those folders; `hyreflow_knowledge_search` when the user names a topic the
-   table does not cover.
+1. `hyreflow_knowledge_brief` once: the company, the client ICP, every candidate persona with its whole Search
+   filter (an object, or the note's text once a user edited it: turn that text into the `people_search`
+   payload yourself), the user's own voice note (else `voice-team`), and every other note except other members' voice notes as title and slug, each text cut
+   to its first paragraph (the voice note whole). A card with `more: true` holds only part of its note: read it
+   by slug when the rest matters. Archived notes are left out and a `draft` says so. With `persona` it keeps that
+   one persona. `truncated: true` means detail was cut (`others_dropped` notes left the list: the index lists
+   them): read what you need by slug.
+2. `hyreflow_knowledge_read` only the notes in the matching row that fit this role, client or persona and that
+   the brief lists but does not carry (or carries cut short), not every note in those folders;
+   `hyreflow_knowledge_search` when the user names a topic the table does not cover.
+   `hyreflow_knowledge_index` is for browsing every note with its folder, tags and dates.
 3. Say in one line which notes you used ("Using your Candidate personas and Pains notes."), then carry on.
 
-When the index returns a non-empty `gaps` list and the user starts a shortlist, sourcing, outreach or BD task, offer
+When the brief (or the index) returns a non-empty `gaps` list and the user starts a shortlist, sourcing, outreach or BD task, offer
 at most three short questions about the gaps that matter for this task, the most useful first (a "persona X has no
 search filter" gap is one to offer building: title that note `Search filter: <persona title>`, in Search filters).
 Skip it if the user declines or is in a hurry, and never block the

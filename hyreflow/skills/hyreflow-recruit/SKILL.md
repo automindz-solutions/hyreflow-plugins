@@ -575,9 +575,10 @@ Multi-tool flows have a step-by-step recipe in `recipes/` — follow it as the e
 - **The client's own `ICP.md` wins.** Built by **`/icp`** and kept in the client's working directory
   (per-client **data**, NOT in this skill), it is what they wrote and checked, so use it whenever it exists.
 - **Else read the second brain**, when you have the `hyreflow_knowledge_*` tools (an MCP connection; it may
-  be empty): `hyreflow_knowledge_index`, then `hyreflow_knowledge_read` the notes that fit the
-  task (the table in [`references/second-brain.md`](references/second-brain.md)) and any `imported-*` notes
-  (`hyreflow_knowledge_search` for a topic), before asking the user about
+  be empty): `hyreflow_knowledge_brief` once (company, client ICP, personas with their Search filters, the
+  user's voice note, every other note by title and slug), then `hyreflow_knowledge_read` only a listed note that
+  fits the task and is not in the brief (the table in [`references/second-brain.md`](references/second-brain.md))
+  and any `imported-*` notes (`hyreflow_knowledge_search` for a topic), before asking the user about
   their business, roles, ICP or messaging. Most notes are built from the company's public site: a `draft` of a
   built type (persona, angle, proof...) is a guess, so confirm it with the user before you rely on it. A note
   the user saved with a yes is `active`: use it. An `imported-*` note is the user's own file
