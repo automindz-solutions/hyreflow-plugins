@@ -17,7 +17,18 @@ scrape anything.
 [`../provider-playbooks/shovels.md`](../provider-playbooks/shovels.md) stays the **primary** candidate DB
 for that vertical — it returns named staff with personal email + LinkedIn directly, no page-hunting
 needed. Use this recipe as the **fallback for construction/trades outside the US**, and as the **primary**
-path for the non-construction niche roles above everywhere.
+path for the non-construction niche roles above everywhere, except US clinicians.
+
+**US clinicians** (nurses, nurse practitioners, CRNAs, physicians, therapists): the native people search,
+`hyreflow_native` `people_search` (alias `native_people_search`), in
+[`../provider-playbooks/hyreflow_native.md`](../provider-playbooks/hyreflow_native.md), is the **primary**
+candidate DB. It is Hyreflow's own registry of every individual US provider, searched by specialty, city,
+state or ZIP at 0.05 credits a person, with no page-hunting. Rows carry the practice phone and address but
+no email or LinkedIn, so enrich only the people the user picks. When it returns fewer people than asked
+(a small town, a rare specialty), run the `people_search` waterfall with the same titles and location
+(`titles`, `locations`, `limit` set to the shortfall), merge the two lists and drop anyone already found by
+name and city, then use this recipe's employer pages for the rest. Use this recipe directly for clinicians
+outside the US.
 
 ```
 people_search (run first, don't abandon it) ∥

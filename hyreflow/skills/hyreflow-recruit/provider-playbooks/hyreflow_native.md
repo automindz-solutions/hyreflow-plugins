@@ -1,6 +1,6 @@
 ---
 name: hyreflow_native
-description: "Hyreflow Native tools — first-party, credit-metered, no subscription or API key. JOB SCRAPES (`scrape_*`/`get_*`) from company career pages, LinkedIn, Indeed and the two German boards (Arbeitsagentur, the federal board; StepStone, the commercial one) — async launch→poll, charged per job — for 'find open jobs at / for X'. POST FEEDS (`get_profile_posts`/`get_company_posts`) for a person or company — one call, 50 posts a page, charged per request — for 'what has X been posting' and launch / hiring / funding / exec-commentary / layoff signals. POST SEARCH (`search_posts`) — keyword search over public LinkedIn posts, past week by default, `author_title` to narrow to recruiters, 10 posts a page — for 'who is posting about X'. POST REACTIONS (`get_post_reactions`) — the people who reacted to a post, 10 reactors a page, per request — for 'who engaged with this post'. PROFILE LOOKUP (`get_linkedin_profile`) — one person's LinkedIn profile and dated work history by URL, no contact detail, charged per request; the second step of the `linkedin_profile` waterfall. POSTCODE RADIUS (`places_within_radius`, free) — turns 'within N miles of <postcode>' into the town list a people search `locations` filter takes. REPOST SCAN (`repost_scan`, free; its PredictLeads history pages bill at their own rate) — a company's reposted, long-open and monthly-relisted roles from its job-opening history, for 'is this company struggling to fill X'. EMAIL VERIFICATION (`verify_emails`/`get_verified_emails`) — inbox-level, async, charged per address submitted at launch, returns ONLY the addresses safe to send to; the default for every verify/validate ask, and what `email_enrichment` and `personal_email` already run on every email they find."
+description: "Hyreflow Native tools — first-party, credit-metered, no subscription or API key. JOB SCRAPES (`scrape_*`/`get_*`) from company career pages, LinkedIn, Indeed and the two German boards (Arbeitsagentur, the federal board; StepStone, the commercial one) — async launch→poll, charged per job — for 'find open jobs at / for X'. POST FEEDS (`get_profile_posts`/`get_company_posts`) for a person or company — one call, 50 posts a page, charged per request — for 'what has X been posting' and launch / hiring / funding / exec-commentary / layoff signals. POST SEARCH (`search_posts`) — keyword search over public LinkedIn posts, past week by default, `author_title` to narrow to recruiters, 10 posts a page — for 'who is posting about X'. POST REACTIONS (`get_post_reactions`) — the people who reacted to a post, 10 reactors a page, per request — for 'who engaged with this post'. PROFILE LOOKUP (`get_linkedin_profile`) — one person's LinkedIn profile and dated work history by URL, no contact detail, charged per request; the second step of the `linkedin_profile` waterfall. POSTCODE RADIUS (`places_within_radius`, free) — turns 'within N miles of <postcode>' into the town list a people search `locations` filter takes. REPOST SCAN (`repost_scan`, free; its PredictLeads history pages bill at their own rate) — a company's reposted, long-open and monthly-relisted roles from its job-opening history, for 'is this company struggling to fill X'. EMAIL VERIFICATION (`verify_emails`/`get_verified_emails`) — inbox-level, async, charged per address submitted at launch, returns ONLY the addresses safe to send to; the default for every verify/validate ask, and what `email_enrichment` and `personal_email` already run on every email they find. NATIVE PEOPLE SEARCH (`people_search`, alias `native_people_search`) — people from Hyreflow's own datasets (healthcare: the US registry of individual clinicians) by job title, location, name and credential, charged per person returned; for 'find nurse practitioners / CRNAs / physicians in X'."
 ---
 
 # hyreflow_native — Hyreflow Native tools
@@ -12,7 +12,7 @@ HOW in `lib/hyreflow_native.py`.
 - **No BYOK, no API key.** You never bring or hold a key — every call is metered in Hyreflow credits, so
   you don't need a separate scraper subscription. One tool sits in a waterfall: profile lookup (second in
   `linkedin_profile`); the rest run on their own.
-- **Eight capabilities, five billing shapes — check which one you're calling.**
+- **Nine capabilities, six billing shapes — check which one you're calling.**
   - **Job scrapes** (`scrape_*` / `get_*`): async, pay-on-match. Launching is **free**; charged **per job
     returned** on the retrieval poll (an empty or still-running result costs nothing).
     **Except career pages:** `scrape_career_pages` is charged **when the scrape starts**, on its `max_pages`
@@ -34,6 +34,8 @@ HOW in `lib/hyreflow_native.py`.
     pages when a domain's history runs past 1,000 listings), and costs nothing on the workspace's own
     PredictLeads key. `--dry-run` quotes one page per domain, and a scan above the confirmation threshold
     asks first like any paid call.
+  - **Native people search** (`people_search`): a single call, charged **per person returned**
+    (0.05 credits each); an empty page costs nothing.
 
 ## Job scrapes: the two-call (async) flow
 Every job scraper is asynchronous — a scrape takes a few minutes:
@@ -550,6 +552,57 @@ hyreflow tools execute hyreflow_native repost_scan --payload '{"domain":"acme.ex
 #   needs_review, not_signals, stale, warnings, history_pages
 ```
 
+## Native people search: Hyreflow's own datasets
+
+`people_search` (alias `native_people_search`) searches people in Hyreflow's own datasets. It is one method
+for every industry: the filters decide which dataset answers.
+
+| Industry | Dataset | Job titles it knows |
+|---|---|---|
+| `healthcare` | The US healthcare provider registry: about 7.6 million individual clinicians (no organisations) | specialties as recruiters say them: `nurse practitioner`, `CRNA`, `registered nurse`, `physician`, `physical therapist`, `family medicine`, or a NUCC taxonomy code |
+
+**Routing.** Pass `industry` to pick the dataset. Leave it out and the job titles decide: `nurse practitioner`
+routes to healthcare. A search with no job titles (a name or a place on its own) needs `industry`. Titles no
+dataset knows (`software engineer`) are refused with the list of industries and example titles: fix the
+titles, or use the regular `people_search` waterfall for those roles.
+
+**Filters.** A filter the dataset can't use is refused with the list it does take, never dropped. A key the
+method doesn't take is refused too (`titles` → use `job_titles`, `limit` → use `size`).
+- `job_titles` — any of them matches. With healthcare, an unknown title is refused, never widened.
+- `locations` — **one kind per search**: two-letter states (`["TX", "OK"]`, `D.C.`, or `Texas`), cities
+  (`["Austin, TX", "Dallas, TX"]`, always with the comma), or ZIP codes (`["78701"]`). A bare city (`Austin`)
+  searches every state's Austin. Mixing kinds, or cities in more than one state, is refused: run one search per state. `New York`
+  and `Washington` alone are refused because they name a city as well as a state: send `NY` or
+  `New York, NY`. A ZIP after the state (`Austin, TX 78701`) is refused: send the ZIP on its own, or the city
+  without it. Spelling matters (`Saint Louis` and `St Louis` are different cities).
+- `name` — `"Jane Doe"` (a single word is a last name), or `{"first_name": "Jane", "last_name": "Doe"}`.
+  Titles (`Dr.`), suffixes (`Jr.`) and middle initials are set aside, and accented letters match their plain
+  form (`José` finds `Jose`). A name with three full names, or one
+  that starts or ends with an initial (`J. Doe`), is refused: send the object, so nothing is guessed.
+- `credentials` — as written after the name (`NP`, `FNP-C`, `MD`); punctuation is ignored. It narrows a
+  search, so send `job_titles`, `locations` or `name` with it.
+- `size` — 1 to 50 people a page (default 25). Above 50 is refused, not trimmed.
+
+**Rows.** Each person has the standard shape (`full_name`, `first_name`, `last_name`, `title`, `location`,
+`city`, `state`, `country`), `source` (`npi` for healthcare), and the dataset's own fields in `details`: the NPI
+number, `credential`, `specialties` (code, name, primary, license state and number), `practice_phone`,
+`practice_address`, `gender`, and registry dates. **No email and no LinkedIn URL**: run the enrichment
+waterfalls on the rows when you need them.
+
+**Paging.** Send the page's `next_cursor` back as `cursor`, with the same filters, while `has_more` is true.
+A cursor belongs to the dataset it came from: sent with filters that route elsewhere, it is refused.
+`total` is exact up to 10,000; above that it shows 10,000 with `total_capped: true`. Narrow by city or ZIP
+rather than paging through a whole state.
+
+**Price.** 0.05 credits per person returned; an empty page is free.
+
+```bash
+hyreflow tools execute hyreflow_native people_search --payload '{"job_titles":["nurse practitioner"],"locations":["Austin, TX"],"size":50}'
+# → {people:[{full_name, title:"Family Nurse Practitioner", location:"Austin, TX", source:"npi",
+#    details:{npi, credential, specialties, practice_phone, practice_address, …}}, …],
+#    total, total_capped, has_more, next_cursor:"healthcare:…", industry:"healthcare", source:"npi"}
+```
+
 ## Operations
 
 | Post feed / search | Alias | Reads |
@@ -716,6 +769,11 @@ reading the job-opening history in the chat; read the history by hand only for `
 work", "what's this person's current title". For more than one person, run the `linkedin_profile`
 waterfall rather than this method directly.
 
+**Native people search** — clinicians by specialty and place: "nurse practitioners in Austin", "CRNAs in
+Texas", "Jane Doe's practice phone". The registry lists every individual US provider, so it finds people
+a LinkedIn-based search misses. Use the regular `people_search` waterfall for other roles, or when the rows
+need a LinkedIn URL from the start.
+
 **Email verification** — every "verify / validate / clean these emails" ask, and the verify step before
 any sequence or campaign send for addresses that didn't come out of `email_enrichment` (those are
 already verified). Only safe-to-send addresses come back.
@@ -770,6 +828,7 @@ Call via the CLI: `hyreflow tools execute hyreflow_native <method> --payload '{.
 - `get_run(run_id: str) -> dict` — GET /v1/runs/{run_id} — generic poller ({run_id, status, result} when COMPLETED) for runs you own that are not native scrapes. Scrape jobs are polled with their typed poller (get_X for scrape_X), never this.
 - `get_stepstone_jobs(request_id: str, *, limit: int = 10, offset: int = 0) -> dict` — GET /v1/scrape-stepstone-jobs/async/{request_id} — poll a German hiring-signal scrape for open roles on StepStone (paginated result.jobs). `limit` is 1-50 (default 10); `offset` 0 or more.
 - `get_verified_emails(request_id: str, *, limit: int = 100, offset: int = 0) -> dict` — GET /v1/verify-emails/async/{request_id} — poll a bulk email verification (paginated result.emails: only the addresses safe to send to).
+- `people_search(*, industry: str | None = None, job_titles: list | None = None, locations: list | None = None, name: str | dict | None = None, credentials: list | None = None, size: int = 25, cursor: str | None = None, **other) -> dict` — GET /v1/people-search — people from Hyreflow's own datasets, searched by job title, location, name and credential.
 - `places_within_radius(postcode: str | None = None, *, radius: float, unit: str = 'mi', country: str | None = None, limit: int = 50, place: str | None = None) -> dict` — GET /v1/places-within-radius — towns, villages and suburbs within a radius of a postcode or a city, ready to pass as a people search `locations` list.
 - `repost_scan(domain: str, *, related_domains: list | None = None, titles: list | None = None, onet_codes: list | None = None, fresh_days: int = 2, lookback_months: int = 12, limit: int = 20) -> dict` — GET /v1/repost-scan — find a company's hard-to-fill roles in its job-opening history: reposts, roles open 90+ days, and roles relisted every month.
 - `scrape_arbeitsagentur_jobs(title: str | None = None, location: str | None = None, radius: int = 25, job_type: str | None = None, max_pages: int = 3, page_size: int = 25, include_details: bool = True, include_recruiter_details: bool = False) -> dict` — POST /v1/scrape-arbeitsagentur-jobs/async — start a German hiring-signal scrape of open roles on Germany's Bundesagentur für Arbeit board. Returns {request_id, status}.
