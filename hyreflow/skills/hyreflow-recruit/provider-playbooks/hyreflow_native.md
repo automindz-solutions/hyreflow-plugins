@@ -559,40 +559,70 @@ for every industry: the filters decide which dataset answers.
 
 | Industry | Dataset | Job titles it knows |
 |---|---|---|
-| `healthcare` | The US healthcare provider registry: about 7.6 million individual clinicians (no organisations) | specialties as recruiters say them: `nurse practitioner`, `CRNA`, `registered nurse`, `physician`, `physical therapist`, `family medicine`, or a NUCC taxonomy code |
+| `healthcare` | The US healthcare provider registry: about 7.6 million individual clinicians (no organisations) | specialties as recruiters say them: `nurse practitioner`, `CRNA`, `registered nurse`, `CNA`, `PA-C`, `physician`, `MD`, `surgeon`, `ICU nurse`, `physical therapist`, a bare specialty (`oncology`, `pediatrics`), or a NUCC taxonomy code |
 
 **Routing.** Pass `industry` to pick the dataset. Leave it out and the job titles decide: `nurse practitioner`
 routes to healthcare. A search with no job titles (a name or a place on its own) needs `industry`. Titles no
 dataset knows (`software engineer`) are refused with the list of industries and example titles: fix the
-titles, or use the regular `people_search` waterfall for those roles.
+titles, or use the regular `people_search` waterfall for those roles. A kind of organisation (`hospital`,
+`clinic`, `home health`, `nursing home`, `pharmacy`) is not a job title and is refused: search the people who
+work there (`registered nurse`, `physician`). So is `medical assistant`: medical assistants don't register
+in the provider registry, so search them with the waterfall. Titles too general to mean a clinician (`driver`,
+`contractor`, `specialist`, `technician`, `administrator`) are refused too, never matched to the few support
+roles the registry files under them: name the healthcare role, or use the waterfall.
 
-**Filters.** A filter the dataset can't use is refused with the list it does take, never dropped. A key the
-method doesn't take is refused too (`titles` → use `job_titles`, `limit` → use `size`).
-- `job_titles` — any of them matches. With healthcare, an unknown title is refused, never widened.
-- `locations` — **one kind per search**: two-letter states (`["TX", "OK"]`, `D.C.`, or `Texas`), cities
-  (`["Austin, TX", "Dallas, TX"]`, always with the comma), or ZIP codes (`["78701"]`). A bare city (`Austin`)
-  searches every state's Austin. Mixing kinds, or cities in more than one state, is refused: run one search per state. `New York`
-  and `Washington` alone are refused because they name a city as well as a state: send `NY` or
-  `New York, NY`. A ZIP after the state (`Austin, TX 78701`) is refused: send the ZIP on its own, or the city
-  without it. Spelling matters (`Saint Louis` and `St Louis` are different cities).
+**Filters.** A filter the dataset can't use, or one sent blank (`[""]`, `" "`), is refused with what to send
+instead, never dropped. A key the method doesn't take is refused with the one to use (`titles` or `specialty`
+→ `job_titles`; `state`, `city` or `zip` → `locations`; `limit` → `size`; `offset` → `cursor`).
+- `job_titles` — any of them matches the person's **primary specialty**: `registered nurse` doesn't return
+  nurse practitioners who also list a registered-nurse taxonomy. A bare specialty (`oncology`, `cardiology`,
+  `critical care`) means the physicians of that specialty; for nurses, send the nurse title (`oncology nurse`,
+  `pediatric nurse`, `psych nurse`, `ICU nurse`). A nurse specialty finds only the nurses who recorded it as
+  their primary specialty, and most record plain registered nurse: for the wider pool search `registered nurse`
+  and narrow by place. `MD` means all physicians, DOs included. `DO` means physicians
+  holding the DO credential: send it on its own, without `credentials`. An unknown title is refused, never
+  widened.
+- `locations` — the **practice address**, never the licence state: a nurse licensed in California who
+  practises in Austin is found by `Austin, TX`, not by `CA`. **One kind per search**, at most 50: two-letter
+  states (`["TX", "OK"]`, `D.C.`, `Texas`, or the military `AA`, `AE`, `AP`), cities (`["Austin, TX",
+  "Dallas, TX"]`, always with the comma), or ZIP codes (`["78701"]`). A bare city (`Austin`) searches every
+  state's Austin. `St`/`Saint`, `Ft`/`Fort` and `Mt`/`Mount` spell the same city (`St. Louis, MO` finds
+  `Saint Louis`). Refused, with what to send instead:
+  - mixing kinds, or cities in more than one state: run one search per state;
+  - a city and state with no comma (`Austin TX`), or with a ZIP (`Austin, TX 78701`);
+  - a city no clinician practises in: an area (`Bay Area`, `NYC`, `Dallas-Fort Worth`) or a misspelling.
+    For a metro, borough or neighbourhood, send the cities or ZIP codes it covers: addresses carry the
+    postal city, which is often not the name people use for the place;
+  - `New York` or `Washington` alone, which name a city as well as a state: send `NY` or `WA` for the state,
+    `New York, NY` or `Washington, DC` for the city.
 - `name` — `"Jane Doe"` (a single word is a last name), or `{"first_name": "Jane", "last_name": "Doe"}`.
-  Titles (`Dr.`), suffixes (`Jr.`) and middle initials are set aside, and accented letters match their plain
-  form (`José` finds `Jose`). A name with three full names, or one
-  that starts or ends with an initial (`J. Doe`), is refused: send the object, so nothing is guessed.
-- `credentials` — as written after the name (`NP`, `FNP-C`, `MD`); punctuation is ignored. It narrows a
-  search, so send `job_titles`, `locations` or `name` with it.
-- `size` — 1 to 50 people a page (default 25). Above 50 is refused, not trimmed.
+  Titles (`Dr.`), suffixes (`Jr.`) and middle initials are set aside, a one-letter particle is kept
+  (`Mary O Brien` finds O'Brien), and accented letters match their plain form (`José` finds `Jose`).
+  Refused, so nothing is guessed: three full names (send the object), an initial as the first or last name
+  (`J. Doe`, in the text or the object), a first name with no last name unless `locations` are ZIP codes, and a credential in the name
+  (`Jane Doe MD`: put `MD` in `credentials`).
+- `credentials` — one credential per entry (`["MD", "FACC"]`, not `"MD, FACC"`). Each matches one credential
+  inside the provider's written list, punctuation ignored: `MD` matches `MD, FACC` and `M.D.` but not `DMD`,
+  `FNP` matches `APRN, FNP-C`, `DPT` matches `PT, DPT`. It narrows a search, so send `job_titles`,
+  `locations` or `name` with it.
+- `size` — 1 to 50 people a page (default 25). Above 50 is refused before anything is quoted or charged.
 
-**Rows.** Each person has the standard shape (`full_name`, `first_name`, `last_name`, `title`, `location`,
-`city`, `state`, `country`), `source` (`npi` for healthcare), and the dataset's own fields in `details`: the NPI
-number, `credential`, `specialties` (code, name, primary, license state and number), `practice_phone`,
-`practice_address`, `gender`, and registry dates. **No email and no LinkedIn URL**: run the enrichment
+**Rows.** People come in NPI order; there is no sort by recency. Each person has
+the standard shape (`full_name`, `first_name`, `last_name`, `title`, `location`, `city`, `state`, `country`),
+`source` (`npi` for healthcare), and the dataset's own fields in `details`: the NPI number, `credential`,
+`specialties` (code, name, primary, license state and number), `practice_phone`, `practice_address`, and
+registry dates. `title` is the primary specialty. **No email and no LinkedIn URL**: run the enrichment
 waterfalls on the rows when you need them.
 
 **Paging.** Send the page's `next_cursor` back as `cursor`, with the same filters, while `has_more` is true.
-A cursor belongs to the dataset it came from: sent with filters that route elsewhere, it is refused.
-`total` is exact up to 10,000; above that it shows 10,000 with `total_capped: true`. Narrow by city or ZIP
-rather than paging through a whole state.
+A cursor belongs to the search it came from: sent with other filters, it is refused. `total` is exact up to
+10,000; above that it shows 10,000 with `total_capped: true`. When the count can't finish in time, `total`
+and `total_capped` are `null`: the page itself is complete, so keep paging on `has_more`. Narrow by city or
+ZIP rather than paging through a whole state.
+
+**Speed.** A search has 8 seconds to read its page. One whose page can't be read in that time (a credential
+few people of a specialty hold, across a whole state) is refused free, with a hint to narrow it by city or ZIP
+code.
 
 **Price.** 0.05 credits per person returned; an empty page is free.
 
@@ -771,8 +801,8 @@ waterfall rather than this method directly.
 
 **Native people search** — clinicians by specialty and place: "nurse practitioners in Austin", "CRNAs in
 Texas", "Jane Doe's practice phone". The registry lists every individual US provider, so it finds people
-a LinkedIn-based search misses. Use the regular `people_search` waterfall for other roles, or when the rows
-need a LinkedIn URL from the start.
+a LinkedIn-based search misses: for US clinicians run it first, before the paid waterfall. Use the regular
+`people_search` waterfall for other roles, or when the rows need a LinkedIn URL from the start.
 
 **Email verification** — every "verify / validate / clean these emails" ask, and the verify step before
 any sequence or campaign send for addresses that didn't come out of `email_enrichment` (those are
@@ -828,7 +858,7 @@ Call via the CLI: `hyreflow tools execute hyreflow_native <method> --payload '{.
 - `get_run(run_id: str) -> dict` — GET /v1/runs/{run_id} — generic poller ({run_id, status, result} when COMPLETED) for runs you own that are not native scrapes. Scrape jobs are polled with their typed poller (get_X for scrape_X), never this.
 - `get_stepstone_jobs(request_id: str, *, limit: int = 10, offset: int = 0) -> dict` — GET /v1/scrape-stepstone-jobs/async/{request_id} — poll a German hiring-signal scrape for open roles on StepStone (paginated result.jobs). `limit` is 1-50 (default 10); `offset` 0 or more.
 - `get_verified_emails(request_id: str, *, limit: int = 100, offset: int = 0) -> dict` — GET /v1/verify-emails/async/{request_id} — poll a bulk email verification (paginated result.emails: only the addresses safe to send to).
-- `people_search(*, industry: str | None = None, job_titles: list | None = None, locations: list | None = None, name: str | dict | None = None, credentials: list | None = None, size: int = 25, cursor: str | None = None, **other) -> dict` — GET /v1/people-search — people from Hyreflow's own datasets, searched by job title, location, name and credential.
+- `people_search(*, industry: str | None = None, job_titles: list | None = None, locations: list | None = None, name: str | dict | None = None, credentials: list | None = None, size: int = 25, cursor: str | None = None, **other) -> dict` — GET /v1/people-search — people search over Hyreflow's own datasets: US healthcare providers from the NPI registry (doctors, nurses, NPs, CRNAs, therapists) by job title or specialty, practice location, name and credential.
 - `places_within_radius(postcode: str | None = None, *, radius: float, unit: str = 'mi', country: str | None = None, limit: int = 50, place: str | None = None) -> dict` — GET /v1/places-within-radius — towns, villages and suburbs within a radius of a postcode or a city, ready to pass as a people search `locations` list.
 - `repost_scan(domain: str, *, related_domains: list | None = None, titles: list | None = None, onet_codes: list | None = None, fresh_days: int = 2, lookback_months: int = 12, limit: int = 20) -> dict` — GET /v1/repost-scan — find a company's hard-to-fill roles in its job-opening history: reposts, roles open 90+ days, and roles relisted every month.
 - `scrape_arbeitsagentur_jobs(title: str | None = None, location: str | None = None, radius: int = 25, job_type: str | None = None, max_pages: int = 3, page_size: int = 25, include_details: bool = True, include_recruiter_details: bool = False) -> dict` — POST /v1/scrape-arbeitsagentur-jobs/async — start a German hiring-signal scrape of open roles on Germany's Bundesagentur für Arbeit board. Returns {request_id, status}.
