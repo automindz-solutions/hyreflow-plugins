@@ -65,7 +65,7 @@ asked for that send in this conversation; a draft, a preview or a test is never 
 
 | Method | What it does |
 |---|---|
-| `campaign_create` | A DRAFT campaign (nothing sends): steps, or the 3-email starter template, or empty. `type` is CANDIDATES or CLIENTS (client BD): a job's campaign is CANDIDATES unless you say otherwise. |
+| `campaign_create` | A DRAFT campaign (nothing sends): steps, or empty (the default), or the 3-email starter template (`start: "template"`). `type` is CANDIDATES or CLIENTS (client BD): a job's campaign is CANDIDATES unless you say otherwise. |
 | `campaign_update` | A campaign's name, type (CANDIDATES or CLIENTS), steps, sender, audience list, settings, sending window and mailboxIds, also while it is sending (not once finished or archived). |
 | `campaign_duplicate` | A copy of a campaign as a new draft, without its people. |
 | `campaign_add_people` | CRM people onto a campaign (do-not-contact, unreachable and people missing a lead detail the steps use outside `{{#if}}` are skipped; `campaign_launch` of a list waits until nobody on it misses one). confirm on a sending one. The result carries `wrongType: n` when n of them are the other kind than the campaign's type (a client contact in a candidates campaign, a candidate in a client BD one): they are added all the same, so tell the user. |
@@ -100,7 +100,8 @@ own lines as custom variables) → `campaign_add_people` with the CRM person ids
 `campaign_preview` and show the user → `campaign_send_test` to the user's own address → `campaign_launch` with
 `confirm: true` only on the user's go.
 
-**A campaign for a job.** `campaign_create` with `vacancyId`: the starter names the job with `{{job.title}}` and
+**A campaign for a job.** `campaign_create` with `vacancyId` starts empty: write the steps, or pass `start: "template"`
+for the starter that names the job. Steps name the job with `{{job.title}}` and
 `{{job.location}}` (also `{{job.company}}`), the same for everyone on it, while `{{jobTitle}}`, `{{companyName}}` and
 `{{location}}` are each person's own. A step that names a job detail the campaign's job lacks holds everyone it
 reaches until the job has it (or the text sits inside `{{#if job.location}}...{{/if}}`): on a draft they are not added and the
