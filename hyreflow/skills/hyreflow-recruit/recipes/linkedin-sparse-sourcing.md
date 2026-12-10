@@ -22,7 +22,8 @@ path for the non-construction niche roles above everywhere, except US clinicians
 **US clinicians** (nurses, nurse practitioners, CRNAs, physicians, therapists): the native people search,
 `hyreflow_native` `people_search` (alias `native_people_search`), in
 [`../provider-playbooks/hyreflow_native.md`](../provider-playbooks/hyreflow_native.md), is the **primary**
-candidate DB. It is Hyreflow's own registry of every individual US provider, searched by specialty, city,
+candidate DB: run it **first, on its own**, before the paid `people_search` waterfall, never alongside it.
+It is Hyreflow's own registry of every individual US provider, searched by specialty and practice city,
 state or ZIP at 0.05 credits a person, with no page-hunting. Rows carry the practice phone and address but
 no email or LinkedIn, so enrich only the people the user picks. When it returns fewer people than asked
 (a small town, a rare specialty), run the `people_search` waterfall with the same titles and location
@@ -31,7 +32,10 @@ name and city, then use this recipe's employer pages for the rest. Use this reci
 outside the US.
 
 ```
-people_search (run first, don't abandon it) ∥
+US clinicians: hyreflow_native people_search first, alone
+  → only for the shortfall: the steps below
+
+people_search waterfall (first for every other role, don't abandon it) ∥
 find local employers in the region (exa_search / openmart / company_search)
   → resolve domains
   → find each employer's team/about/Impressum pages (firecrawl_map or exa_search)
@@ -51,7 +55,8 @@ Identifier and channel rules: [`../enriching-and-researching.md`](../enriching-a
 Run the normal `people_search` waterfall for the title + region in parallel with (or just before) the
 steps below — some of these roles do have a thin footprint in the databases, and it costs nothing to ask
 first. This recipe covers what the waterfall structurally can't reach: people who are never in a
-people-DB at all.
+people-DB at all. **US clinicians are the exception:** the native people search above runs first and on
+its own, and the waterfall runs only for the people it didn't find.
 
 ## Step 1 — find the local employers
 Resolve **which** care homes / clinics / garages / restaurants sit in the target region before you can look
@@ -142,6 +147,7 @@ job title, location and role fit only.
 ## Scope guard
 If the region turns out to have plenty of `people_search` coverage for the role (a city with strong
 LinkedIn presence, an urban clinical role), fall back to the normal waterfall — this recipe is for the gap,
-not a replacement for it. A page that lists **companies** rather than people is a different play —
+not a replacement for it. For US clinicians the native people search still runs first, however strong the
+waterfall's coverage: it is the cheaper, fuller source for them. A page that lists **companies** rather than people is a different play —
 [`tradeshow-to-bd.md`](tradeshow-to-bd.md). A page the user already handed you →
 [`people-from-webpage.md`](people-from-webpage.md).
