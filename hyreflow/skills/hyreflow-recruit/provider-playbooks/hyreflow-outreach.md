@@ -6,7 +6,8 @@ description: "Hyreflow Outreach, the email and LinkedIn sequencer built into a H
 # hyreflow-outreach — the built-in sequencer
 
 Hyreflow Outreach sends email and LinkedIn campaigns to people in Hyreflow CRM, from mailboxes and LinkedIn
-accounts set up for the workspace. It is a different system from any sequencer the workspace connected as an
+accounts set up for the workspace, or from the recruiter's own connected Gmail or Outlook (see "Sending from the own
+mailbox" below). It is a different system from any sequencer the workspace connected as an
 integration (lemlist, Instantly, Smartlead, …): those are reached through the provider catalog with their own
 playbooks. When a workspace has both and the user's request names neither, ask which one first.
 
@@ -22,7 +23,8 @@ member changes the campaigns they own and the ones nobody owns: a change to a co
 its owner, an admin or a team lead can make it. A member's campaign goes out as that member: its `sender` and
 `mailboxIds` are their own or ones nobody has been assigned yet (each mailbox belongs to one member of the team, set
 on the Senders and mailboxes page; there are no team mailboxes), and it needs one of them before
-`campaign_launch` (with none, email would go out from every mailbox of the team). A new campaign starts with the member's own `sender` when they have one with a mailbox, and a copy keeps its source's `sender` when the member may send as it. LinkedIn steps need a `sender`
+`campaign_launch` (with none, email would go out from every mailbox of the team). A campaign on an own mailbox needs
+neither: its email goes out from that one mailbox, which must be the caller's own, whatever their role. A new campaign starts with the member's own `sender` when they have one with a mailbox, and a copy keeps its source's `sender` when the member may send as it. LinkedIn steps need a `sender`
 whatever mailboxes are picked: they go out as the sender, and with none from every LinkedIn account of the team. Nor does a member rewrite the
 steps of a campaign that goes out as a colleague, or of a running one with neither (an admin may start one so): it is
 theirs to change once it has their own `sender`, which the same `campaign_update` may set along with the change. A reply (`inbox_reply`), a status
@@ -54,7 +56,7 @@ asked for that send in this conversation; a draft, a preview or a test is never 
 | `senders` | Who campaigns can send as: each sender's mailboxes and LinkedIn account. |
 | `mailboxes` | Every sending mailbox: sender name, daily limit, warm-up and health, signature. |
 | `campaigns` | Campaigns, newest first, with status, type (CANDIDATES or CLIENTS), job and results. |
-| `campaign_get` | One campaign: its steps, sending window, settings, chosen mailboxes (null = every ready one), what blocks launch, results. |
+| `campaign_get` | One campaign: its steps, sending window, settings, chosen mailboxes (null = every ready one), where its emails go out from (`emailFrom`), what blocks launch, results. |
 | `campaign_leads` | Everyone on a campaign: their step, next send, status, and what a waiting person lacks (`waitingFor`). |
 | `campaign_preview` | Every step rendered for real people, to check personalisation before launch. |
 | `inbox_list` | Replies across campaigns, newest first, filterable by reply status or campaign. |
@@ -65,8 +67,8 @@ asked for that send in this conversation; a draft, a preview or a test is never 
 
 | Method | What it does |
 |---|---|
-| `campaign_create` | A DRAFT campaign (nothing sends): steps, or empty (the default), or the 3-email starter template (`start: "template"`). `type` is CANDIDATES or CLIENTS (client BD): a job's campaign is CANDIDATES unless you say otherwise. |
-| `campaign_update` | A campaign's name, type (CANDIDATES or CLIENTS), steps, sender, audience list, settings, sending window and mailboxIds, also while it is sending (not once finished or archived). |
+| `campaign_create` | A DRAFT campaign (nothing sends): steps, or empty (the default), or the 3-email starter template (`start: "template"`). `type` is CANDIDATES or CLIENTS (client BD): a job's campaign is CANDIDATES unless you say otherwise. Its emails go out from the bought mailboxes when the workspace has them, else from the caller's own mailbox (`emailFrom` in the result). |
+| `campaign_update` | A campaign's name, type (CANDIDATES or CLIENTS), steps, sender, audience list, settings, sending window and mailboxIds, also while it is sending (not once finished or archived). `sendFrom` (`own_mailbox` or `bought_mailboxes`, before it starts) and `mailAccountId` pick where its emails go out from; `ownMailboxDailyCap` (admins) and `resumeOwnMailbox` act on its own mailbox. |
 | `campaign_duplicate` | A copy of a campaign as a new draft, without its people. |
 | `campaign_add_people` | CRM people onto a campaign (do-not-contact, unreachable and people missing a lead detail the steps use outside `{{#if}}` are skipped; `campaign_launch` of a list waits until nobody on it misses one). confirm on a sending one. The result carries `wrongType: n` when n of them are the other kind than the campaign's type (a client contact in a candidates campaign, a candidate in a client BD one): they are added all the same, so tell the user. |
 | `campaign_set_variables` | Per-person values for the campaign's custom variables. |
@@ -122,3 +124,25 @@ the signature on every mailbox of a sender), `mailbox_photo`, `mailbox_warmup` (
 provider, forwarding, tags, removal).
 
 **Results.** `campaigns` for the overview, `campaign_get` and `campaign_leads` for one campaign.
+
+## Sending from the own mailbox
+
+A campaign's email steps go out either from the workspace's bought mailboxes or from the recruiter's own Gmail or
+Outlook, the one they connected in the CRM settings (Email and calendar). Without bought mailboxes a new campaign uses
+the owner's own mailbox. `campaign_get` says which in `emailFrom`: `sendFrom`, the `ownMailbox` (with its `sentToday` against its
+`dailyCap` and a `paused` state: the mailbox's counts across every campaign on it, not the campaign's), any `problem`,
+and the caller's own mailboxes (`yourMailboxes`). The `mailboxes` method lists the bought mailboxes only.
+
+- Pick it with `campaign_update` `sendFrom` before the campaign starts (`bought_mailboxes` needs bought mailboxes set up: `setup`). A started campaign keeps its choice; while
+  paused it can move to another of the member's own mailboxes (`mailAccountId`). Only a mailbox's owner puts it on a
+  campaign, and only they launch, resume or test-send a campaign on it, admins and team leads included: it sends as them.
+- Each email step is sent on its own, from that mailbox, inside the campaign's sending window. Follow-ups answer the
+  person's last campaign email in the same thread, under its subject. The sent mail shows on the person's record.
+- A mailbox sends at most 30 campaign emails a day unless an admin sets another limit (`ownMailboxDailyCap`, 1 to 100,
+  for every campaign on that mailbox). People past the limit wait for the next day; nothing fails.
+- Every email carries an unsubscribe link at its foot (Gmail also offers one-click unsubscribe). Using it puts the
+  address on the do-not-contact list and ends every sequence the person is in. There is no open or click tracking.
+- A reply that reaches the mailbox ends the person's sequence. A hard bounce ends it too and blocks the address; three
+  hard bounces within a day pause the mailbox's campaign emails until its owner, an admin or a team lead resumes them
+  (`resumeOwnMailbox`). A mailbox that asks to slow down is waited out, the step goes later.
+- Own-mailbox emails don't count toward the plan's monthly emails, which are the bought mailboxes'.
