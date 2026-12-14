@@ -178,9 +178,13 @@ Most CRMs are thin because people type a name and a title and stop. You usually 
 ## Asking the data a question
 
 `list` filters on a fixed set of fields. For anything else use `query`: call `describe_schema` once to learn the
-fields, then send a `filter` built from `field[op]:value` parts joined with `and(...)` and `or(...)`.
+fields, then send a `filter` built from `field[op]:value` parts joined with `and(...)` and `or(...)`. `query` reads
+`people`, `companies`, `vacancies`, `applications`, `placements` and `opportunities`; lists and their entries,
+tasks, notes and emails are read with their own methods (`lists`, `list_entries`, `tasks`, `timeline`, `emails`), and
+sequences with the outreach tool. A field or operator it doesn't know is named in the error, so correct it and send again.
 
 - Candidates in Berlin who know Python: `and(personType[eq]:"CANDIDATE",location[ilike]:"%Berlin%",skills[containsIlike]:"python")`
+- Pipeline entries on one company's jobs at a stage: `and(vacancy.companyId[eq]:"<company id>",stage[eq]:"INTERVIEW")` on `applications`, with `withRelated: true` for the candidate and job names (filter on a job's title as `name`, or `vacancy.name` from an application; the related job shows it as `title`)
 - Contacts at client companies: `company.companyType[in]:[...]` on `people`, with every value `stages` lists under CLIENT for `companies` (`list` with `companyType: "CLIENT"` does this for companies)
 - People interviewing somewhere: `applications.stage[eq]:"INTERVIEW"` on `people` (with stages of the workspace's own, every value `stages` lists under the phase INTERVIEW: `applications.stage[in]:[...]`)
 - Deals whose next step is overdue: `and(nextStepAt[lt]:"<today as ISO>",bdStage[in]:["LEAD","CONTACTED","MEETING","BRIEF","TERMS"])` on `opportunities` (the open deal stages: every one `stages` lists before WON and LOST)
@@ -189,6 +193,12 @@ fields, then send a `filter` built from `field[op]:value` parts joined with `and
 Money is stored in millionths: filter `fee.amountMicros[gte]:20000000000` for a fee of 20,000 or more. `total` in the
 answer is the count of all matches, so `limit: 1` answers a "how many" question. Pass `fields` to get only the
 fields you need, and `withRelated: true` when you also want the company, job, candidate and owner in short form.
+
+`orderBy` (also accepted as `order`) is `field`, `field[Desc]` or `field[AscNullsLast]`, several joined by commas.
+Pages follow that order: send `nextCursor` back as `cursor` with the same `object` and `orderBy`, and records added
+or removed between two pages never skip or repeat one. A record edited between two pages can move past the cursor under
+any order on a field that changes, the default (latest change first) included: to read every record, order by `createdAt`. A cursor from another object or
+`orderBy` is refused.
 
 ## The workspace's own fields
 
