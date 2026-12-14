@@ -236,7 +236,7 @@ step and its date → `record` on the deal to see everyone on it → `timeline` 
 **Reading a CV.** `files` on the person → `file_text` on the newest CV → `update_person` with what it says (title,
 skills, location). Never invent what the CV does not state. Leave `aiSummary` alone: the profile summary is written
 for you from everything on file once a CV, a LinkedIn fetch or a call lands (or the first time a candidate who has a work history, a CV with text or a call that reached them, and no summary, is opened), and replaces whatever was there.
-Then `set_work_history` with every role and school the CV lists, so the person's Experience tab is filled. With no CV on the person, `fetch_work_history` reads it from LinkedIn instead (paid).
+Then `set_work_history` with every role and school the CV lists, so the work history in the person's Overview is filled. With no CV on the person, `fetch_work_history` reads it from LinkedIn instead (paid).
 
 **Moving candidates.** `get` the job → `move_stage` per entry, putting the why in the note (and a
 `rejectionReason` when rejecting) → `create_task` for the next touch.
