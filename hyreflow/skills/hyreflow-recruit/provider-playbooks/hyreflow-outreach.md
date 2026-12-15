@@ -29,9 +29,10 @@ whatever mailboxes are picked: they go out as the sender, and with none from eve
 steps of a campaign that goes out as a colleague, or of a running one with neither (an admin may start one so): it is
 theirs to change once it has their own `sender`, which the same `campaign_update` may set along with the change. A reply (`inbox_reply`), a status
 (`inbox_set_status`) and marking read (`inbox_mark_read`) are for the member a conversation is assigned to, or anyone's
-while it is nobody's. Copying a campaign (`campaign_duplicate`) is anyone's: the copy is the member's own draft. `inbox_do_not_contact` takes a `conversationId` or a `personId`; a bare `email`
-is the do-not-contact list, which is the leads'. Connecting LinkedIn and editing the do-not-contact list
-(`linkedin_connect_link`, `dnc_add`, `dnc_remove`) are for admins and team leads. Managing mailboxes (`mailbox_update`,
+while it is nobody's. Copying a campaign (`campaign_duplicate`) is anyone's: the copy is the member's own draft. A member's `inbox_do_not_contact` names a `conversationId`; an `email` or a `personId`
+is for admins and team leads. Connecting LinkedIn and editing the do-not-contact list
+(`linkedin_connect_link`, `dnc_add`, `dnc_remove`, `dnc_import`, changing `dnc_rules`) are for
+admins and team leads; reading the list and its rules is everyone's. Managing mailboxes (`mailbox_update`,
 `mailbox_warmup` with an `operation` or `settings`, `mailbox_manage`, `mailbox_photo`) is for workspace admins only (reading
 the warm-up settings is everyone's), as is assigning a mailbox to a user,
 which is done on the Senders and mailboxes page. Each refusal says who can do it. When one comes back, tell the user
@@ -61,7 +62,7 @@ asked for that send in this conversation; a draft, a preview or a test is never 
 | `campaign_preview` | Every step rendered for real people, to check personalisation before launch. |
 | `inbox_list` | Replies across campaigns, newest first, filterable by reply status or campaign. |
 | `inbox_thread` | One conversation's messages. Reading leaves it unread. |
-| `dnc_list` | The do-not-contact list (emails and whole domains). |
+| `dnc_list` | The do-not-contact list (emails, whole domains and phone numbers), newest first: `q` searches, `type` and `reason` filter, `offset`/`limit` page (up to 100). Each entry has its `reason` (manual, bounce, unsubscribe, complaint, import, status_rule, reply_rule), `addedBy` (a member, none for a rule or an automatic entry), `note` (the rule's status or phrase, the import's file) and `addedAt`. |
 
 ### hyreflow_outreach_execute
 
@@ -70,7 +71,7 @@ asked for that send in this conversation; a draft, a preview or a test is never 
 | `campaign_create` | A DRAFT campaign (nothing sends): steps, or empty (the default), or the 3-email starter template (`start: "template"`). `type` is CANDIDATES or CLIENTS (client BD): a job's campaign is CANDIDATES unless you say otherwise. Its emails go out from the bought mailboxes when the workspace has them, else from the caller's own mailbox (`emailFrom` in the result). |
 | `campaign_update` | A campaign's name, type (CANDIDATES or CLIENTS), steps, sender, audience list, settings, sending window and mailboxIds, also while it is sending (not once finished or archived). `sendFrom` (`own_mailbox` or `bought_mailboxes`, before it starts) and `mailAccountId` pick where its emails go out from; `ownMailboxDailyCap` (admins) and `resumeOwnMailbox` act on its own mailbox. |
 | `campaign_duplicate` | A copy of a campaign as a new draft, without its people. |
-| `campaign_add_people` | CRM people onto a campaign (do-not-contact, unreachable and people missing a lead detail the steps use outside `{{#if}}` are skipped; `campaign_launch` of a list waits until nobody on it misses one). confirm on a sending one. The result carries `wrongType: n` when n of them are the other kind than the campaign's type (a client contact in a candidates campaign, a candidate in a client BD one): they are added all the same, so tell the user. |
+| `campaign_add_people` | CRM people onto a campaign (do-not-contact, unreachable and people missing a lead detail the steps use outside `{{#if}}` are skipped; `campaign_launch` of a list waits until nobody on it misses one). confirm on a sending one. The result carries `wrongType: n` when n of them are the other kind than the campaign's type (a client contact in a candidates campaign, a candidate in a client BD one): they are added all the same, so tell the user. On a campaign for a job, `skippedClientExclusion: n` counts the people left out because they work at a company on that job's client's do-not-poach list (`client_exclusions` in the CRM). |
 | `campaign_set_variables` | Per-person values for the campaign's custom variables. |
 | `campaign_remove_people` | People off a campaign: their remaining steps are cancelled. |
 | `campaign_leads_action` | Pause, resume or remove chosen people (personIds): a paused person's steps and email follow-ups wait until resume. **Sends** on resume when the campaign is sending (`confirm: true`). |
@@ -83,13 +84,15 @@ asked for that send in this conversation; a draft, a preview or a test is never 
 | `inbox_reply` | **Sends.** A reply in the same thread, from the same mailbox or LinkedIn account. confirm. |
 | `inbox_set_status` | A conversation's reply status: interested, meeting booked, not interested, … |
 | `inbox_mark_read` | Conversations marked read. |
-| `inbox_do_not_contact` | Never contact this person again: blocks the email, flags the person, stops their sequences. |
+| `inbox_do_not_contact` | Never contact this person again: puts their email on the do-not-contact list and stops their sequences (not in a campaign with `respectDnc` off). Someone with no email to list has their record marked do not contact instead. |
 | `mailbox_update` | Mailboxes' sender name, daily limit, sending on or off, signature (up to 500 at once). |
 | `mailbox_photo` | Mailboxes' profile picture. |
 | `mailbox_warmup` | Start, pause, resume or stop mailboxes' warm-up and change its settings (volumes, reply rates); with neither, read them. Settings are written first, so a refused operation can leave them saved (`settingsSaved`). Never changes campaign sending. |
 | `mailbox_manage` | Rename (at the mailbox provider too), forward incoming mail, tag, remove at renewal, reactivate. Forwarding, remove and reactivate are admin-only; forwarding to an address, remove and reactivate need confirm (stopping forwarding does not). |
-| `dnc_add` | Emails or whole domains onto the do-not-contact list. |
-| `dnc_remove` | Emails or domains off the do-not-contact list. |
+| `dnc_add` | Emails, whole domains or phone numbers (with their country code) onto the do-not-contact list, with an optional `note`. Running sequences to the emails and domains stop (`stopped`) and are paused at the sequencer, except in a campaign with `respectDnc` off; a number stops campaign call steps. No CRM record is marked. |
+| `dnc_remove` | Entries off the do-not-contact list: by `values`, by `ids`, or every entry a filter matches (`matching: true` with `q`, `type`, `reason`; unsubscribes, opt-out replies (`reply_rule`), bounces and complaints stay unless `reason` names one; ask the user first). |
+| `dnc_import` | A pasted list or a CSV file's text onto the list (reason import, the file name as note). A pasted list needs nothing more: emails, domains and numbers are told apart. A CSV needs `mapping`, one item per column (`email`, `domain`, `phone` or null to skip it): read the first row, and ask the user when a column is unclear. Pass `firstRowData` true when the first row is entries (no header row), false when it is column names; left out, a first row with any cell that reads as an entry is imported. A cell that isn't what its column holds, in the first row too, is not added and comes back in `invalid`. Returns `added`, `already`, the lines it could not read (`invalid`) and how many sequences stopped. |
+| `dnc_rules` | The auto-block rules: with no field, read them; with fields, change them. `unsubscribe` (an unsubscribe also marks the CRM record holding the address do not contact; the address is listed either way), `statusOn` + `statuses` (a conversation set to one of these reply statuses, by hand or automatically, adds its address and stops its sequences), `phraseOn` + `phrases` (a reply whose own words hold one of these, any case, does the same). A status or phrase rule switched off adds nothing; an entry a rule added carries it as its reason. |
 | `linkedin_connect_link` | A secure link for the USER to open and connect their LinkedIn account. Never ask for LinkedIn passwords. |
 
 ## Recipes
@@ -125,6 +128,21 @@ provider, forwarding, tags, removal).
 
 **Results.** `campaigns` for the overview, `campaign_get` and `campaign_leads` for one campaign.
 
+## The do-not-contact list
+
+- One list for the whole workspace: emails, whole domains and phone numbers. Every campaign checks it when people are
+  added and before each step; a mail from a record and a call step check it too. Sourcing results flag the people on it.
+- What adds to it by itself: an unsubscribe (always: the list keeps the opt-out after the person's record is deleted), a hard bounce, a complaint, and the auto-block rules (`dnc_rules`): a
+  conversation set to a status such as Not interested or Wrong person, and a reply that says one of the rule's phrases
+  (by default remove me, unsubscribe, not interested). Each entry says why (`reason`) and when.
+- A campaign's `respectDnc` setting (on by default) can be switched off for one campaign: it then ignores entries
+  added by hand (the list or the inbox), imported or by the reply-status rule, and keeps running for those people. An
+  unsubscribe, a reply holding one of the reply phrases, a bounce, a complaint and a person whose record is marked do
+  not contact still stop it. Only admins and team leads change it,
+  and a new campaign or a copy (`campaign_duplicate`) always starts with it on. Emails sent from bought mailboxes still skip every address on the list.
+- A phone number on the list skips the campaign's call step for that person (no call task is made) and is flagged in
+  sourcing results. Calls placed through a phone provider's own tool, outside campaigns, are not checked.
+
 ## Sending from the own mailbox
 
 A campaign's email steps go out either from the workspace's bought mailboxes or from the recruiter's own Gmail or
@@ -141,7 +159,7 @@ and the caller's own mailboxes (`yourMailboxes`). The `mailboxes` method lists t
 - A mailbox sends at most 30 campaign emails a day unless an admin sets another limit (`ownMailboxDailyCap`, 1 to 100,
   for every campaign on that mailbox). People past the limit wait for the next day; nothing fails.
 - Every email carries an unsubscribe link at its foot (Gmail also offers one-click unsubscribe). Using it puts the
-  address on the do-not-contact list and ends every sequence the person is in. There is no open or click tracking.
+  address on the do-not-contact list, ends every sequence the person is in and marks their record do not contact (unless the unsubscribe rule is off). There is no open or click tracking.
 - A reply that reaches the mailbox ends the person's sequence. A hard bounce ends it too and blocks the address; three
   hard bounces within a day pause the mailbox's campaign emails until its owner, an admin or a team lead resumes them
   (`resumeOwnMailbox`). A mailbox that asks to slow down is waited out, the step goes later.
