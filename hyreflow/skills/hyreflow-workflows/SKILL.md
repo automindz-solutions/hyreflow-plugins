@@ -56,7 +56,7 @@ Then run `hyreflow update --check --json`.
 
 ## Build it
 
-Read `references/native-workflows.md`. Author with the Python SDK builder or a definition file, then
+Read `references/native-workflows.md`. Author a definition file, then
 `hyreflow workflows apply --file wf.json --publish` and `hyreflow workflows call <name> --tail`.
 
 Manage it from the dashboard list or the CLI: `hyreflow workflows list`,

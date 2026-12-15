@@ -34,19 +34,27 @@ per-step records**.
 
 ## Build it
 
-Python SDK:
+A definition file (`wf.json`):
 
-```python
-from hyreflow_sdk import Hyreflow, Workflow
-hf = Hyreflow.connect()
-wf = (Workflow("weekly_sourcing")
-      .step("find", tool="people_search", payload={"titles": ["{{input.title}}"], "limit": 25})
-      .step("emails", tool="email_enrichment", payload={"rows": "{{find.data}}"})
-      .cron("0 9 * * 1").build())
-hf.workflows.apply(wf, publish=True)
+```json
+{
+  "name": "weekly_sourcing",
+  "status": "active",
+  "publish": true,
+  "config": {
+    "version": 1,
+    "commands": [
+      {"alias": "find", "tool": "people_search", "operation": "people_search",
+       "payload": {"titles": ["{{input.title}}"], "limit": 25}},
+      {"alias": "emails", "tool": "email_enrichment", "operation": "email_enrichment",
+       "payload": {"rows": "{{find.data}}"}}
+    ]
+  },
+  "trigger": {"type": "cron", "cron": "0 9 * * 1"}
+}
 ```
 
-Or a definition file:
+Validate, apply and run it:
 
 ```bash
 hyreflow workflows lint --file wf.json      # validate before applying
