@@ -87,6 +87,11 @@ Docs this leans on: [`finding-companies-and-contacts.md`](../finding-companies-a
   call — providers that can't bind it are skipped. The one exception: when every database finds nobody,
   the web fallbacks rerun once without the level, billed, and their rows carry `filters_relaxed:
   ["seniority"]`. Check each of those titles against the level before shortlisting.
+- **Must-have skills can come back relaxed too.** Only AI Ark filters on `skills` (and Prospeo has no
+  `keywords` filter). When AI Ark finds fewer people than `limit`, the other providers fill the rest
+  without them: those rows are billed, come after the matched ones, carry `filters_relaxed: ["skills"]`
+  (or `["keywords"]`), and the response's `hit` stays false. Treat each one as missing the must-have until
+  step 5 confirms it from the profile.
 - **Promotion path:** make a **separate** `people_search` call passing `feeder_titles[]` as its `titles` field and
   `feeder_seniority` as its `seniority` field, while
   keeping the **same must-have** skills, certifications, experience floor and location. Do not mix feeder titles
