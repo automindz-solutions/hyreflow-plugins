@@ -90,4 +90,4 @@ Waterfalls are ordered cheap → expensive and stop at the first hit, so you pay
 
 ## Why a miss can cost more than a hit
 
-The search waterfall stops at the first provider that fills the quota, so a query that hits settles on one cheap step near the front of the chain. A query that finds nobody walks the whole chain instead, and the per-request web fallbacks at the end of it charge for running the search regardless of what comes back. Budget a sizing pass over long-tail or sparsely-indexed companies well above the per-hit rate, not at it.
+The search waterfall stops at the first provider that fills the quota, so a query that hits settles on one cheap step near the front of the chain. A skills or keywords search that AI Ark answers short also runs the steps that cannot use those filters, to fill the rest, and bills them. A query that finds nobody walks the whole chain instead, and the per-request web fallbacks at the end of it charge for running the search regardless of what comes back. Budget a sizing pass over long-tail or sparsely-indexed companies well above the per-hit rate, not at it.

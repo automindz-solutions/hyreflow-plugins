@@ -69,8 +69,9 @@ row it returns and the engine sizes each vendor page from `limit` — "find me 5
 > pushed down to aiark `contact.skill` (SMART match) and **prefilters at the source**, instead of a
 > broad title-only pull + client-side filtering of the returned `skills[]` (which wastes credits on
 > off-target rows). E.g. Python/FastAPI backend engineers → pass `"skills": ["Python","FastAPI"]`
-> alongside the title rather than relying on the title alone. Only AI Ark filters on `skills`: if it finds
-> nobody, the other providers run once more without the skill (see `filters_relaxed` below).
+> alongside the title rather than relying on the title alone. Only AI Ark filters on `skills`: when it finds
+> fewer people than `limit`, the other providers run once more without the skill to fill the rest (see
+> `filters_relaxed` below).
 
 > **Junior or "at most N years of experience" → `max_experience_years`.** `seniority` alone is a job-title
 > label and lets long careers through (a 10-year veteran with "Junior" in the title). Tenure is a different
@@ -90,8 +91,11 @@ row it returns and the engine sizes each vendor page from `limit` — "find me 5
 > the other providers are skipped; the response carries a `keyword_to_profile_badge` warning. Ask for
 > the badge directly with `profile_badges`, always with `titles` or `locations`. Providers that can't express a field (`skills`: every
 > provider but AI Ark; `keywords`: Prospeo and Apollo when there are several) are skipped with
-> `outcome: "unsupported_fields"`. If AI Ark answered and the whole search found no one, those providers
-> run once more without `skills`/`keywords`/`seniority` (never after an AI Ark error). Those rows are **billed**, carry
+> `outcome: "unsupported_fields"`. If AI Ark answered and the search still has fewer people than `limit`,
+> those providers run once more without `skills`/`keywords` to fill the rest (never after an AI Ark error);
+> the web fallbacks drop `seniority` only when the whole search found no one. The rows that matched every
+> filter come first, and the fill stops at `limit` (under `coverage:"max"` too). A list filled this way
+> is not a `hit`, and `_meta.total_available` counts only people who matched every filter. Those rows are **billed**, carry
 > `filters_relaxed: [...]`, and are **not confirmed to match the dropped filter**: screen them and tell the
 > recruiter the filter was relaxed. Web rows whose location is outside `locations` carry
 > `outside_locations: true`; flag them, never present them as in-region.
@@ -118,8 +122,9 @@ covers it. (`coverage:"max"` visits every source, so it runs them alongside ever
   contributed nothing from one that found nobody at all.
 - These steps read the company anchor plus `titles`, `locations`, `keywords`,
   `min_experience_years`. A query carrying `skills`, `seniority`, `max_experience_years`, a tenure window, `departments` or firmographics stops
-  at the databases — a web result can't prove those, so it isn't asked to. The exception is an empty search:
-  then they rerun without `skills`, `keywords` or `seniority`, flagged `filters_relaxed`.
+  at the databases — a web result can't prove those, so it isn't asked to. The exception is a search the
+  databases leave short of `limit`: then they rerun without `skills` or `keywords` (and without `seniority`
+  only when nothing at all was found), flagged `filters_relaxed`.
 - A row with **`verification_required: true`** came from a profile *search result*, not a profile record:
   confirm the company and title on the profile before you ship or contact it. `_meta.warnings` counts them.
 - A web search is charged per request whether or not it finds anyone (a people-DB miss stays free).
