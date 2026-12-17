@@ -1,6 +1,6 @@
 ---
 name: hyreflow_native
-description: "Hyreflow Native tools — first-party, credit-metered, no subscription or API key. JOB SCRAPES (`scrape_*`/`get_*`) from company career pages, LinkedIn, Indeed and the two German boards (Arbeitsagentur, the federal board; StepStone, the commercial one) — async launch→poll, charged per job — for 'find open jobs at / for X'. POST FEEDS (`get_profile_posts`/`get_company_posts`) for a person or company — one call, 50 posts a page, charged per request — for 'what has X been posting' and launch / hiring / funding / exec-commentary / layoff signals. POST SEARCH (`search_posts`) — keyword search over public LinkedIn posts, past week by default, `author_title` to narrow to recruiters, 10 posts a page — for 'who is posting about X'. POST REACTIONS (`get_post_reactions`) — the people who reacted to a post, 10 reactors a page, per request — for 'who engaged with this post'. PROFILE LOOKUP (`get_linkedin_profile`) — one person's LinkedIn profile and dated work history by URL, no contact detail, charged per request; the second step of the `linkedin_profile` waterfall. POSTCODE RADIUS (`places_within_radius`, free) — turns 'within N miles of <postcode>' into the town list a people search `locations` filter takes. REPOST SCAN (`repost_scan`, free; its PredictLeads history pages bill at their own rate) — a company's reposted, long-open and monthly-relisted roles from its job-opening history, for 'is this company struggling to fill X'. EMAIL VERIFICATION (`verify_emails`/`get_verified_emails`) — inbox-level, async, charged per address submitted at launch, returns ONLY the addresses safe to send to; the default for every verify/validate ask, and what `email_enrichment` and `personal_email` already run on every email they find. NATIVE PEOPLE SEARCH (`people_search`, alias `native_people_search`) — people from Hyreflow's own datasets (healthcare: the US registry of individual clinicians) by job title, location, name and credential, charged per person returned; for 'find nurse practitioners / CRNAs / physicians in X'."
+description: "Hyreflow Native tools — first-party, credit-metered, no subscription or API key. JOB SCRAPES (`scrape_*`/`get_*`) from company career pages, LinkedIn, Indeed and the two German boards (Arbeitsagentur, the federal board; StepStone, the commercial one) — async launch→poll, charged per job — for 'find open jobs at / for X'. POST FEEDS (`get_profile_posts`/`get_company_posts`) for a person or company — one call, 50 posts a page, charged per request — for 'what has X been posting' and launch / hiring / funding / exec-commentary / layoff signals. POST SEARCH (`search_posts`) — keyword search over public LinkedIn posts, past week by default, `author_title` to narrow to recruiters, 10 posts a page — for 'who is posting about X'. POST REACTIONS (`get_post_reactions`) — the people who reacted to a post, 10 reactors a page, per request — for 'who engaged with this post'. PROFILE LOOKUP (`get_linkedin_profile`) — one person's LinkedIn profile and dated work history by URL, no contact detail, charged per request; the second step of the `linkedin_profile` waterfall. POSTCODE RADIUS (`places_within_radius`, free) — turns 'within N miles of <postcode>' into the town list a people search `locations` filter takes. REPOST SCAN (`repost_scan`, free; its PredictLeads history pages bill at their own rate) — a company's reposted, long-open and monthly-relisted roles from its job-opening history, for 'is this company struggling to fill X'. EMAIL VERIFICATION (`verify_emails`/`get_verified_emails`) — inbox-level, async, charged per address submitted at launch, returns ONLY the addresses safe to send to; the default for every verify/validate ask, and what `email_enrichment` and `personal_email` already run on every email they find. NATIVE PEOPLE SEARCH (`people_search`, alias `native_people_search`) — people from Hyreflow's own datasets (healthcare: the US registry of individual clinicians) by job title, location, name and credential, charged per person returned; for 'find nurse practitioners / CRNAs / physicians in X'. REVERSE EMAIL LOOKUP (`lookup_email_owner`) — who owns an email address, work or personal: name, job title, company, location and LinkedIn URL in one call, charged per person found and free on a miss; the first reverse lookup to try for 'who is this email' / 'who signed up', ahead of fullenrich and aiark."
 ---
 
 # hyreflow_native — Hyreflow Native tools
@@ -12,7 +12,7 @@ HOW in `lib/hyreflow_native.py`.
 - **No BYOK, no API key.** You never bring or hold a key — every call is metered in Hyreflow credits, so
   you don't need a separate scraper subscription. One tool sits in a waterfall: profile lookup (second in
   `linkedin_profile`); the rest run on their own.
-- **Nine capabilities, six billing shapes — check which one you're calling.**
+- **Ten capabilities, six billing shapes — check which one you're calling.**
   - **Job scrapes** (`scrape_*` / `get_*`): async, pay-on-match. Launching is **free**; charged **per job
     returned** on the retrieval poll (an empty or still-running result costs nothing).
     **Except career pages:** `scrape_career_pages` is charged **when the scrape starts**, on its `max_pages`
@@ -36,6 +36,8 @@ HOW in `lib/hyreflow_native.py`.
     asks first like any paid call.
   - **Native people search** (`people_search`): a single call, charged **per person returned**
     (0.05 credits each); an empty page costs nothing.
+  - **Reverse email lookup** (`lookup_email_owner`): a single call, charged **per person found**; a miss
+    costs nothing.
 
 ## Job scrapes: the two-call (async) flow
 Every job scraper is asynchronous — a scrape takes a few minutes:
@@ -436,6 +438,26 @@ Both return `{found, email}`; `find_work_email` adds `confidence`.
 hyreflow tools execute hyreflow_native find_work_email --payload '{"first_name":"Dana","last_name":"Reed","company_domain":"acme.example.com"}'
 ```
 
+## Reverse email lookup: who owns an email
+`lookup_email_owner` goes the other way: one email address in, the person who owns it out. It works on
+work and personal addresses, answers straight away, and costs **0.2 credits per person found**; a miss
+(`found: false`) costs nothing.
+
+Returns `{found, name, title, company, location, linkedin_url}`. `title` is the headline on the person's
+profile. Any field the profile doesn't show is null, so a match can come back with a name and location but
+no company; a match always carries a name or a LinkedIn URL.
+
+- **Try it first.** fullenrich's `start_reverse_email` (async, dearer) and aiark's `reverse_lookup`
+  (charged on a miss too) are the fallbacks for an address it doesn't find.
+- **One address per call.** It is not part of any waterfall.
+- **To go further,** run the LinkedIn URL it returns through `linkedin_profile` for the work history, or
+  through `personal_email` for a personal address.
+
+```bash
+# who owns this address — charged only when found
+hyreflow tools execute hyreflow_native lookup_email_owner --payload '{"email":"dana@acme.example.com"}'
+```
+
 ## Postcode or city radius: towns within N miles (free)
 
 People databases match a person's location by **exact town name** and have **no radius filter** — no
@@ -804,6 +826,9 @@ Texas", "Jane Doe's practice phone". The registry lists every individual US prov
 a LinkedIn-based search misses: for US clinicians run it first, before the paid waterfall. Use the regular
 `people_search` waterfall for other roles, or when the rows need a LinkedIn URL from the start.
 
+**Reverse email lookup** — "who is this email", "who signed up", "put a name and LinkedIn to these
+inbound addresses". Try `lookup_email_owner` before fullenrich's or aiark's reverse lookups.
+
 **Email verification** — every "verify / validate / clean these emails" ask, and the verify step before
 any sequence or campaign send for addresses that didn't come out of `email_enrichment` (those are
 already verified). Only safe-to-send addresses come back.
@@ -858,6 +883,7 @@ Call via the CLI: `hyreflow tools execute hyreflow_native <method> --payload '{.
 - `get_run(run_id: str) -> dict` — GET /v1/runs/{run_id} — generic poller ({run_id, status, result} when COMPLETED) for runs you own that are not native scrapes. Scrape jobs are polled with their typed poller (get_X for scrape_X), never this.
 - `get_stepstone_jobs(request_id: str, *, limit: int = 10, offset: int = 0) -> dict` — GET /v1/scrape-stepstone-jobs/async/{request_id} — poll a German hiring-signal scrape for open roles on StepStone (paginated result.jobs). `limit` is 1-50 (default 10); `offset` 0 or more.
 - `get_verified_emails(request_id: str, *, limit: int = 100, offset: int = 0) -> dict` — GET /v1/verify-emails/async/{request_id} — poll a bulk email verification (paginated result.emails: only the addresses safe to send to).
+- `lookup_email_owner(email: str) -> dict` — POST /v1/lookup-email-owner — reverse email lookup: who owns an email, with the owner's name, headline, employer, location and LinkedIn URL.
 - `people_search(*, industry: str | None = None, job_titles: list | None = None, locations: list | None = None, name: str | dict | None = None, credentials: list | None = None, size: int = 25, cursor: str | None = None, **other) -> dict` — GET /v1/people-search — people search over Hyreflow's own datasets: US healthcare providers from the NPI registry (doctors, nurses, NPs, CRNAs, therapists) by job title or specialty, practice location, name and credential.
 - `places_within_radius(postcode: str | None = None, *, radius: float, unit: str = 'mi', country: str | None = None, limit: int = 50, place: str | None = None) -> dict` — GET /v1/places-within-radius — towns, villages and suburbs within a radius of a postcode or a city, ready to pass as a people search `locations` list.
 - `repost_scan(domain: str, *, related_domains: list | None = None, titles: list | None = None, onet_codes: list | None = None, fresh_days: int = 2, lookback_months: int = 12, limit: int = 20) -> dict` — GET /v1/repost-scan — find a company's hard-to-fill roles in its job-opening history: reposts, roles open 90+ days, and roles relisted every month.
