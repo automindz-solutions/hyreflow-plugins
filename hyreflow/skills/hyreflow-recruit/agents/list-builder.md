@@ -36,7 +36,8 @@ Mandatory workflow:
    - `../enriching-and-researching.md` for known-company contact finding / persona lookup
 4. Decide which path applies:
    - Candidate sourcing (people-first): default to the `people_search` waterfall tool with a canonical
-     query (`titles`/`locations`/`company_domains`/`seniority`/`limit`). `seniority` is a derived-by-default
+     query (`titles`/`locations`/`company_domains`/`seniority`/`limit`) and `coverage:"max"`, so every
+     provider adds its people, not just the first one that fills `limit`. `seniority` is a derived-by-default
      hard filter on the current title level — always set the band the ask implies (canonical values in
      `finding-companies-and-contacts.md`), so above-level people never reach the list. Only drop to a
      single provider's

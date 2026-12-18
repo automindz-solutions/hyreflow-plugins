@@ -32,7 +32,8 @@ Canonical query fields (all optional, combine what you have):
 `company_linkedin_urls`, `seniority`, `certifications`, `keywords`, `min_experience_years`,
 `max_experience_years`, `limit`,
 `coverage` (`single` = stop once `limit` people are collected, the default · `max` = deduped union across every
-provider, each paged only as far as `limit` needs — the union can exceed `limit`),
+provider, each paged only as far as `limit` needs — the union can exceed `limit`; **use `max` whenever you build a
+candidate list**, so one database's gaps don't decide who the recruiter sees),
 `providers` (optional allowlist — **pin the waterfall to a subset**, house order preserved, e.g.
 `"providers":["aiark"]` for "only ai ark"; still goes through the engine's correct per-provider mapper).
 
@@ -55,7 +56,8 @@ row it returns and the engine sizes each vendor page from `limit` — "find me 5
 > so the next provider answers. A web search
 > can't prove a person's level, so a seniority query skips the web fallbacks while any database finds
 > someone. When the databases all find nobody (a company none of them covers), the web fallbacks run
-> once more without the level, and those rows carry `filters_relaxed: ["seniority"]`: check each
+> once more without the level, and under `coverage:"max"` they always add their people without it. Those
+> rows carry `filters_relaxed: ["seniority"]`: check each
 > person's current title against the level before you ship them. A matching PAST
 > title doesn't count: someone who has since moved up is excluded.
 >
@@ -70,8 +72,8 @@ row it returns and the engine sizes each vendor page from `limit` — "find me 5
 > broad title-only pull + client-side filtering of the returned `skills[]` (which wastes credits on
 > off-target rows). E.g. Python/FastAPI backend engineers → pass `"skills": ["Python","FastAPI"]`
 > alongside the title rather than relying on the title alone. Only AI Ark filters on `skills`: when it finds
-> fewer people than `limit`, the other providers run once more without the skill to fill the rest (see
-> `filters_relaxed` below).
+> fewer people than `limit`, or under `coverage:"max"`, the other providers run once more without the skill
+> (see `filters_relaxed` below).
 
 > **Junior or "at most N years of experience" → `max_experience_years`.** `seniority` alone is a job-title
 > label and lets long careers through (a 10-year veteran with "Junior" in the title). Tenure is a different
@@ -91,11 +93,14 @@ row it returns and the engine sizes each vendor page from `limit` — "find me 5
 > the other providers are skipped; the response carries a `keyword_to_profile_badge` warning. Ask for
 > the badge directly with `profile_badges`, always with `titles` or `locations`. Providers that can't express a field (`skills`: every
 > provider but AI Ark; `keywords`: Prospeo and Apollo when there are several) are skipped with
-> `outcome: "unsupported_fields"`. If AI Ark answered and the search still has fewer people than `limit`,
-> those providers run once more without `skills`/`keywords` to fill the rest (never after an AI Ark error);
-> the web fallbacks drop `seniority` only when the whole search found no one. The rows that matched every
-> filter come first, and the fill stops at `limit` (under `coverage:"max"` too). A list filled this way
-> is not a `hit`, and `_meta.total_available` counts only people who matched every filter. Those rows are **billed**, carry
+> `outcome: "unsupported_fields"`. Once AI Ark has answered (never after an AI Ark error), or right away
+> when `providers` leaves AI Ark out, those providers
+> run once more without `skills`/`keywords`: under `single` only while the search has fewer people than
+> `limit`, filling the rest; under `coverage:"max"` always, each adding its own share after AI Ark's people.
+> The web fallbacks drop `seniority` when the whole search found no one, and under `coverage:"max"` always.
+> The rows that matched every
+> filter come first. `hit` and `_meta.total_available` count only people who matched every filter, so a
+> list filled this way is not a `hit`. Those rows are **billed**, carry
 > `filters_relaxed: [...]`, and are **not confirmed to match the dropped filter**: screen them and tell the
 > recruiter the filter was relaxed. Web rows whose location is outside `locations` carry
 > `outside_locations: true`; flag them, never present them as in-region.
@@ -106,12 +111,27 @@ and **stops at the first source(s) that fill `limit`** (a "hit"); thin/empty pro
 up. Only the providers that actually return rows are billed. **The engine owns the loop** — you don't
 hand-write per-provider filters or manage dedup/paging.
 
+`_meta.sources` says what each provider in the order did: `found` (rows it sent), `kept` (left after the
+engine's checks), `added` (new to the list after dedup), `charged`, `without` when it ran with a field
+dropped, and `locations_not_searched` when it could scope only some of the locations, so its people cover
+only the others; or why it was skipped: its `outcome` (`unsupported_fields`, `cant_scope_location`, or `skip` with
+`detail: "no_key"` when there is no key to run it on, such as a bring-your-own-key provider the workspace
+hasn't connected), or `not_run` when the search ended before its turn (the list was full, or a credit or
+session limit stopped it). Tell the recruiter when only one source added people: that list reflects one database's coverage.
+
 **Company-scoped queries also reach the public web.** The last steps of the chain search the open web
-(structured people search first, LinkedIn profile search second) and run **only** for a query that names a
-company — and, under the default `coverage:"single"`, only once the people databases have failed to fill
+(structured people search first, LinkedIn profile search second). Under the default `coverage:"single"` they
+run for a query that names a company, and only once the people databases have failed to fill
 `limit`. That's the coverage case they exist for: a seed-stage company the databases hold no rows for at
 all. You don't reach for them by hand inside a company-scoped search — one `people_search` call already
 covers it. (`coverage:"max"` visits every source, so it runs them alongside everything else.)
+
+**A candidate list reaches the open web too.** Under `coverage:"max"` the structured people search (Exa)
+also runs on a search that names a title but no company, so a candidate list isn't limited to what the
+databases' keyword search finds. Nothing checks those people against a company, so screen them before you
+ship them. Naming `exa` or `serper` in `providers` runs that step on a title search in either coverage mode.
+- An Exa row carries `experience`, the person's dated work history, so `hyreflow_shortlist` screens it
+  without a `linkedin_profile` lookup. Exa rows you fetched with `exa.search` yourself screen the same way.
 - A row is kept only if the person's current company matches the company you asked for **as a whole
   name**, so name collisions (people at unrelated companies that share the search term) never reach you —
   a query for `acme` against `GoAcme` or `Acmeteer` is a different company and its people are dropped, while
@@ -123,8 +143,9 @@ covers it. (`coverage:"max"` visits every source, so it runs them alongside ever
 - These steps read the company anchor plus `titles`, `locations`, `keywords`,
   `min_experience_years`. A query carrying `skills`, `seniority`, `max_experience_years`, a tenure window, `departments` or firmographics stops
   at the databases — a web result can't prove those, so it isn't asked to. The exception is a search the
-  databases leave short of `limit`: then they rerun without `skills` or `keywords` (and without `seniority`
-  only when nothing at all was found), flagged `filters_relaxed`.
+  databases leave short of `limit`, or any search under `coverage:"max"`: then they rerun without `skills`
+  or `keywords` (and without `seniority` when nothing at all was found, or under `coverage:"max"`), flagged
+  `filters_relaxed`.
 - A row with **`verification_required: true`** came from a profile *search result*, not a profile record:
   confirm the company and title on the profile before you ship or contact it. `_meta.warnings` counts them.
 - A web search is charged per request whether or not it finds anyone (a people-DB miss stays free).
@@ -259,7 +280,8 @@ Some targets are absent from every people-DB, not thinly covered: pre-revenue st
 non-US markets, and local/SMB businesses (trades, clinics, single-site agencies). A **company-scoped**
 `people_search` already ends on the public web for exactly this case (see the waterfall section above), so
 run the broadened retry first and read its `exa` / `serper` steps before searching by hand. Drive the web
-yourself for what the waterfall deliberately doesn't cover: an **open** query with no company anchor, a
+yourself for what the waterfall deliberately doesn't cover: an **open** query with no company anchor that a
+`coverage:"max"` search hasn't already sent to Exa, a
 segment that needs `serper maps`, a Boolean string you want full control over, or URL recovery.
 
 - **Scoped `site:` X-ray** — `serper search` with the Boolean string from

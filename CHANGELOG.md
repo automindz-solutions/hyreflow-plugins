@@ -4,6 +4,10 @@ All notable changes to the Hyreflow plugin are documented here. Versions track
 the plugin, kept in lockstep across the marketplace manifests and the plugin's
 own `plugin.json` files.
 
+## 1.1.123 — 2026-12-18
+
+- Skills synced from the Hyreflow engine.
+
 ## 1.1.122 — 2026-12-17
 
 - Skills synced from the Hyreflow engine.

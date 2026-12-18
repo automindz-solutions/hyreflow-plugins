@@ -84,13 +84,14 @@ Docs this leans on: [`finding-companies-and-contacts.md`](../finding-companies-a
 **3 — SEARCH (two source groups × two title paths → one deduped pool)**
 - **Direct-fit path:** use `titles[]` + target `seniority` with the JD's must-have skills, certifications,
   experience floor and location. Run it across both source groups below. Keep `seniority` on **every**
-  call — providers that can't bind it are skipped. The one exception: when every database finds nobody,
-  the web fallbacks rerun once without the level, billed, and their rows carry `filters_relaxed:
-  ["seniority"]`. Check each of those titles against the level before shortlisting.
+  call — providers that can't bind it are skipped. The exception is the web fallbacks: under
+  `coverage:"max"` they add their people without the level, and under `single` they rerun once without it
+  when every database finds nobody. Those rows are billed and carry `filters_relaxed: ["seniority"]`.
+  Check each of those titles against the level before shortlisting.
 - **Must-have skills can come back relaxed too.** Only AI Ark filters on `skills` (and Prospeo has no
-  `keywords` filter). When AI Ark finds fewer people than `limit`, the other providers fill the rest
-  without them: those rows are billed, come after the matched ones, carry `filters_relaxed: ["skills"]`
-  (or `["keywords"]`), and the response's `hit` stays false. Treat each one as missing the must-have until
+  `keywords` filter). Under `coverage:"max"` the other providers add their people without them: those
+  rows are billed, come after the matched ones and carry `filters_relaxed: ["skills"]` (or
+  `["keywords"]`), and `hit` counts only the matched ones. Treat each one as missing the must-have until
   step 5 confirms it from the profile.
 - **Promotion path:** make a **separate** `people_search` call passing `feeder_titles[]` as its `titles` field and
   `feeder_seniority` as its `seniority` field, while
@@ -104,8 +105,10 @@ Docs this leans on: [`finding-companies-and-contacts.md`](../finding-companies-a
   → `POST /search/people_search` `{query:{...path filters, company_domains:[dom]}, coverage:"single"}` per competitor/path.
 - **Source group B — general:** run both applicable title paths with **no company scope** (the broad market net).
   Tag `_source = general`.
-  → direct: `POST /search/people_search` `{query:{...target filters}, coverage:"single", limit:~1.4×N}`
-  → promotion: `POST /search/people_search` `{query:{...feeder filters}, coverage:"single", limit:~0.5×N}`.
+  → direct: `POST /search/people_search` `{query:{...target filters}, coverage:"max", limit:~1.4×N}`
+  → promotion: `POST /search/people_search` `{query:{...feeder filters}, coverage:"max", limit:~0.5×N}`.
+  `max` asks every provider, not only the first that fills `limit`, so the list is not one database's
+  coverage; it can return more than `limit`. The competitor leg stays `single`: it is scoped to one company.
 - **Leave firm owners out:** every candidate search here sets `exclude_owners: true`, so founders, owners,
   managing partners and sole practitioners (and people at a firm named after themselves) never enter the
   pool. They are not realistic hires for an employed or consultancy role. Leave it off only when the role is
