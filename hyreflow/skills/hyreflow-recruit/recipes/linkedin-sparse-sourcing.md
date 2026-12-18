@@ -27,7 +27,7 @@ It is Hyreflow's own registry of every individual US provider, searched by speci
 state or ZIP at 0.05 credits a person, with no page-hunting. Rows carry the practice phone and address but
 no email or LinkedIn, so enrich only the people the user picks. When it returns fewer people than asked
 (a small town, a rare specialty), run the `people_search` waterfall with the same titles and location
-(`titles`, `locations`, `limit` set to the shortfall), merge the two lists and drop anyone already found by
+(`titles`, `locations`, `limit` set to the shortfall, `coverage:"max"`), merge the two lists and drop anyone already found by
 name and city, then use this recipe's employer pages for the rest. Use this recipe directly for clinicians
 outside the US.
 
