@@ -364,7 +364,8 @@ building against a provider.
   contractor to control the client's own Shovels spend, not ours.
 - `get_contractor_employees`, when populated, is a full candidate database: each employee record carries
   name, job_title, seniority_level, department, phone, a personal email, a work email
-  (`business_email`), an individual LinkedIn URL, and address. That makes Shovels a primary,
+  (`business_email`), an individual LinkedIn URL, and address. For a client who has connected their own
+  Shovels key (BYOK-only; almost none have), that makes Shovels a primary,
   compliance-clean candidate source for construction recruiting — contractor = hiring signal, employees =
   named tradespeople/staff, no further enrichment needed. But the roster is frequently empty and coverage
   is market-dependent (an electrical-contractor sweep of one metro returned 0 employees for every firm

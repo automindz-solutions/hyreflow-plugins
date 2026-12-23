@@ -368,6 +368,52 @@
         "openmart"
       ]
     },
+    "recipes/bluebook-trades-sourcing.md": {
+      "kind": "specialized-workflow",
+      "title": "Blue Book Trades Sourcing — Contractor List → Owners and Staff",
+      "tags": [
+        "blue book",
+        "thebluebook",
+        "blue-collar",
+        "trades",
+        "plumbing",
+        "hvac",
+        "electrical",
+        "contractors",
+        "construction",
+        "subcontractors",
+        "us trades"
+      ],
+      "providers": [
+        "firecrawl",
+        "serper",
+        "exa"
+      ]
+    },
+    "recipes/us-trades-market-map.md": {
+      "kind": "specialized-workflow",
+      "title": "US Trades Market Map — Contractors in a Drive Radius → Verified Field Technicians",
+      "tags": [
+        "market map",
+        "talent map",
+        "trades",
+        "blue-collar",
+        "hvac",
+        "mechanical",
+        "refrigeration",
+        "chiller",
+        "field service",
+        "technicians",
+        "drive time",
+        "radius",
+        "local market"
+      ],
+      "providers": [
+        "serper",
+        "firecrawl",
+        "exa"
+      ]
+    },
     "recipes/local-business-hiring-managers.md": {
       "kind": "specialized-workflow",
       "title": "Local Business Hiring Managers — Openmart → Impressum → Verified Work Email + LinkedIn",
