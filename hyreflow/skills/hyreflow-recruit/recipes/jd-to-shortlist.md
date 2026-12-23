@@ -123,7 +123,7 @@ Docs this leans on: [`finding-companies-and-contacts.md`](../finding-companies-a
 **4 — ENRICH PROFILE (work history) — the input QUALIFY scores on** *([`enriching-and-researching.md`](../enriching-and-researching.md))*
 - `POST /enrich/linkedin_profile {"rows":[{"linkedin_url": …}, …]}` → each row gets a normalized
   `profile` = `{headline, current_title, current_company, experience[{company, title, start, end, is_current,
-  duration_months?, description?}], about?, skills?, certifications?, education?}`, newest role first.
+  duration_months?, description?}], about?, skills?, certifications?, education[{school, degree, field_of_study, start, end}]?}`, newest role first.
   First provider that carries employment history wins; a name-and-headline answer counts as a miss and costs
   nothing. **Field coverage varies by provider** — dated `experience[]` is the contract, while
   `about`/`skills`/`certifications` are filled only by providers that carry them (often empty), so treat their

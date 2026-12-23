@@ -56,7 +56,8 @@ missing fields.
   `linkedin_profile`.**
   `POST /enrich/linkedin_profile` / `hyreflow tools execute linkedin_profile --payload '{"linkedin_url":"…"}'` —
   one row per profile, answer lands in `profile` (`experience[]` = company/title/start/end/is_current, plus
-  `duration_months`/`description` and `headline`/`about`/`skills`/`certifications`/`education` from the
+  `duration_months`/`description` and `headline`/`about`/`skills`/`certifications`/`education` (each school as
+  `{school, degree, field_of_study, start, end}`) from the
   providers that carry them, newest first) instead of `email`. **This is the step that runs BEFORE
   qualification/scoring**, not after: a sourcing row carries only the current title, employer and location, and
   `/qualify` refuses a batch in which no row has work history. A provider answer with no employment history
