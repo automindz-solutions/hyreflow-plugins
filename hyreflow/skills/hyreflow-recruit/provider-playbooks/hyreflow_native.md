@@ -1,6 +1,6 @@
 ---
 name: hyreflow_native
-description: "Hyreflow Native tools — first-party, credit-metered, no subscription or API key. JOB SCRAPES (`scrape_*`/`get_*`) from company career pages, LinkedIn, Indeed and the two German boards (Arbeitsagentur, the federal board; StepStone, the commercial one) — async launch→poll, charged per job — for 'find open jobs at / for X'. POST FEEDS (`get_profile_posts`/`get_company_posts`) for a person or company — one call, 50 posts a page, charged per request — for 'what has X been posting' and launch / hiring / funding / exec-commentary / layoff signals. POST SEARCH (`search_posts`) — keyword search over public LinkedIn posts, past week by default, `author_title` to narrow to recruiters, 10 posts a page — for 'who is posting about X'. POST REACTIONS (`get_post_reactions`) — the people who reacted to a post, 10 reactors a page, per request — for 'who engaged with this post'. PROFILE LOOKUP (`get_linkedin_profile`) — one person's LinkedIn profile and dated work history by URL, no contact detail, charged per request; the second step of the `linkedin_profile` waterfall. POSTCODE RADIUS (`places_within_radius`, free) — turns 'within N miles of <postcode>' into the town list a people search `locations` filter takes. REPOST SCAN (`repost_scan`, free; its PredictLeads history pages bill at their own rate) — a company's reposted, long-open and monthly-relisted roles from its job-opening history, for 'is this company struggling to fill X'. EMAIL VERIFICATION (`verify_emails`/`get_verified_emails`) — inbox-level, async, charged per address submitted at launch, returns ONLY the addresses safe to send to; the default for every verify/validate ask, and what `email_enrichment` and `personal_email` already run on every email they find. NATIVE PEOPLE SEARCH (`people_search`, alias `native_people_search`) — people from Hyreflow's own datasets (healthcare: the US registry of individual clinicians) by job title, location, name and credential, charged per person returned; for 'find nurse practitioners / CRNAs / physicians in X'. REVERSE EMAIL LOOKUP (`lookup_email_owner`) — who owns an email address, work or personal: name, job title, company, location and LinkedIn URL in one call, charged per person found and free on a miss; the first reverse lookup to try for 'who is this email' / 'who signed up', ahead of fullenrich and aiark."
+description: "Hyreflow Native tools — first-party, credit-metered, no subscription or API key. JOB SCRAPES (`scrape_*`/`get_*`) from company career pages, LinkedIn, Indeed and the two German boards (Arbeitsagentur, the federal board; StepStone, the commercial one) — async launch→poll, charged per job — for 'find open jobs at / for X'. POST FEEDS (`get_profile_posts`/`get_company_posts`) for a person or company — one call, 50 posts a page, charged per request — for 'what has X been posting' and launch / hiring / funding / exec-commentary / layoff signals. POST SEARCH (`search_posts`) — keyword search over public LinkedIn posts, past week by default, `author_title` to narrow to recruiters, 10 posts a page — for 'who is posting about X'. POST REACTIONS (`get_post_reactions`) — the people who reacted to a post, 10 reactors a page, per request — for 'who engaged with this post'. PROFILE LOOKUP (`get_linkedin_profile`) — one person's LinkedIn profile and dated work history by URL, no contact detail, charged per request; the second step of the `linkedin_profile` waterfall. POSTCODE RADIUS (`places_within_radius`, free) — turns 'within N miles of <postcode>' into the town list a people search `locations` filter takes. REPOST SCAN (`repost_scan`, free; its PredictLeads history pages bill at their own rate) — a company's reposted, long-open and monthly-relisted roles from its job-opening history, for 'is this company struggling to fill X'. EMAIL VERIFICATION (`verify_emails`/`get_verified_emails`) — inbox-level, async, charged per address submitted at launch, returns ONLY the addresses safe to send to; the default for every verify/validate ask, and what `email_enrichment` and `personal_email` already run on every email they find. NATIVE PEOPLE SEARCH (`people_search`, alias `native_people_search`) — people from Hyreflow's own datasets (healthcare: the US registry of individual clinicians) by job title, location, name and credential, charged per person returned; for 'find nurse practitioners / CRNAs / physicians in X'. NATIVE ORGANIZATION SEARCH (`organization_search`, alias `native_organization_search`) — organizations from Hyreflow's own datasets (healthcare: US hospitals, home health agencies, surgery centers, clinics, group practices) by type, place and name, each with the official who signed its registration (name, title, phone), charged per organization returned; for 'home health agencies / surgery centers / hospitals in X' and healthcare BD lists with a named contact at each. REVERSE EMAIL LOOKUP (`lookup_email_owner`) — who owns an email address, work or personal: name, job title, company, location and LinkedIn URL in one call, charged per person found and free on a miss; the first reverse lookup to try for 'who is this email' / 'who signed up', ahead of fullenrich and aiark."
 ---
 
 # hyreflow_native — Hyreflow Native tools
@@ -36,6 +36,8 @@ HOW in `lib/hyreflow_native.py`.
     asks first like any paid call.
   - **Native people search** (`people_search`): a single call, charged **per person returned**
     (0.05 credits each); an empty page costs nothing.
+  - **Native organization search** (`organization_search`): a single call, charged **per organization
+    returned** (0.05 credits each); an empty page costs nothing.
   - **Reverse email lookup** (`lookup_email_owner`): a single call, charged **per person found**; a miss
     costs nothing.
 
@@ -581,14 +583,14 @@ for every industry: the filters decide which dataset answers.
 
 | Industry | Dataset | Job titles it knows |
 |---|---|---|
-| `healthcare` | The US healthcare provider registry: about 7.6 million individual clinicians (no organisations) | specialties as recruiters say them: `nurse practitioner`, `CRNA`, `registered nurse`, `CNA`, `PA-C`, `physician`, `MD`, `surgeon`, `ICU nurse`, `physical therapist`, a bare specialty (`oncology`, `pediatrics`), or a NUCC taxonomy code |
+| `healthcare` | The US healthcare provider registry: about 7.6 million individual clinicians (its organisations: `organization_search`, below) | specialties as recruiters say them: `nurse practitioner`, `CRNA`, `registered nurse`, `CNA`, `PA-C`, `physician`, `MD`, `surgeon`, `ICU nurse`, `physical therapist`, a bare specialty (`oncology`, `pediatrics`), or a NUCC taxonomy code |
 
 **Routing.** Pass `industry` to pick the dataset. Leave it out and the job titles decide: `nurse practitioner`
 routes to healthcare. A search with no job titles (a name or a place on its own) needs `industry`. Titles no
 dataset knows (`software engineer`) are refused with the list of industries and example titles: fix the
 titles, or use the regular `people_search` waterfall for those roles. A kind of organisation (`hospital`,
-`clinic`, `home health`, `nursing home`, `pharmacy`) is not a job title and is refused: search the people who
-work there (`registered nurse`, `physician`). So is `medical assistant`: medical assistants don't register
+`clinic`, `home health`, `nursing home`, `pharmacy`) is not a job title and is refused: search the
+organisations with `organization_search`, or the people who work there (`registered nurse`, `physician`). So is `medical assistant`: medical assistants don't register
 in the provider registry, so search them with the waterfall. Titles too general to mean a clinician (`driver`,
 `contractor`, `specialist`, `technician`, `administrator`) are refused too, never matched to the few support
 roles the registry files under them: name the healthcare role, or use the waterfall.
@@ -653,6 +655,77 @@ hyreflow tools execute hyreflow_native people_search --payload '{"job_titles":["
 # → {people:[{full_name, title:"Family Nurse Practitioner", location:"Austin, TX", source:"npi",
 #    details:{npi, credential, specialties, practice_phone, practice_address, …}}, …],
 #    total, total_capped, has_more, next_cursor:"healthcare:…", industry:"healthcare", source:"npi"}
+```
+
+## Native organization search: organizations and who signs for them
+
+`organization_search` (alias `native_organization_search`) searches organisations in Hyreflow's own
+datasets. Like `people_search`, it is one method for every industry.
+
+| Industry | Dataset | Organisation types it knows |
+|---|---|---|
+| `healthcare` | The organisations in the US healthcare provider registry: hospitals, home health agencies, surgery centers, clinics, hospices, nursing homes, pharmacies and group practices, each with the **authorized official** who signed its registration (name, title and phone) | `hospital`, `home health agency`, `ambulatory surgery center`, `urgent care`, `hospice`, a specialty such as `anesthesiology`, or a NUCC taxonomy code |
+
+Use it for healthcare BD lists ("home health agencies in Tampa and who runs them") and to find the
+employers in a place before sourcing their staff.
+
+**Routing.** Pass `industry` to pick the dataset. Leave it out and the organisation types or an `npi` decide:
+`home health agency` routes to healthcare. **A name or a place on its own needs `industry`**: it is refused
+free otherwise. So does an everyday kind of business the registry also files a few registrants under
+(`taxi`, `bus`, `contractor`, `driver`, `lodging`): send `industry: "healthcare"` only when the user wants
+those healthcare registrants, such as medical transport. Types no dataset knows (`software company`) are refused with the industries and example
+types: search those with a company search tool (`hyreflow tools search "company search"`). An industry with
+no dataset is refused the same way.
+
+**Filters.** It needs `organization_types`, `locations`, `name` or `npi`. A filter sent blank, or a key the
+method doesn't take, is refused with the one to use (`types` or `specialty` → `organization_types`; `state`,
+`city` or `zip` → `locations`; `name_contains` → `name`; `title` → `contact_titles`; `job_titles` →
+`people_search` for the clinicians who work there), never dropped.
+- `organization_types` — any of them matches. Kinds of organisation as people say them (`hospital`,
+  `home health agency`, `ambulatory surgery center` or `surgery center`, `urgent care`, `hospice`,
+  `skilled nursing facility`, `pharmacy`, `clinic`, `fqhc`, `dialysis`, `laboratory`), a specialty for the
+  group practices and clinics of that specialty (`anesthesiology` finds anesthesia groups, `oncology` cancer
+  centers), or (healthcare only) a NUCC taxonomy code. An unknown type is refused with examples, never
+  widened.
+- `locations` — the practice address, read exactly as `people_search` reads it: states, cities
+  (`"Dallas, TX"`, with the comma) or ZIP codes, one kind per search, and `St`/`Saint` spell the same city.
+  A city no organisation is in (an area such as `Bay Area`, or a misspelling) is refused: send the cities
+  or ZIP codes it covers.
+- `name` — words in the legal name or any name the organisation trades under (`"acme home health"`), at
+  least 3 letters or digits. Words must sit together in one name.
+- `contact_titles` — keeps organisations whose official's title holds one of the words (`["owner",
+  "CEO", "administrator"]`).
+- `updated_since` — `YYYY-MM-DD`: keeps organisations whose registry record changed since then, which is
+  when the official was last confirmed. Send it with another filter.
+- `include_admin_signers` (healthcare only) — an official who signs for more than 5 organisations is
+  network admin or credentialing staff, not the decision maker of each, and is left out unless this is
+  `true`. Hospitals and other units of large health systems are often registered by such staff: for them,
+  send `true` and read each official's `title`.
+- `npi` (healthcare only) — one organisation by its 10-digit NPI, as text.
+- `size` — 1 to 50 organisations a page (default 25).
+
+**Rows.** Each organisation has the fields every industry shares on top: `name`, `organization_type` (its
+primary type), `location`, `city`, `state`, `country`, `practice_phone`, `other_phone`, `fax`, `source`
+(`npi` for healthcare), and `contact`: `full_name`, `first_name`, `last_name`, `title`, `credential`,
+`phone`, `phone_is_direct` and `signs_for_organizations`. `phone_is_direct` is false when the official's
+phone is one of the organisation's own lines (or a neighbouring number of the same office). The dataset's
+own fields are in `details`: for healthcare the `npi`, `other_name` (a name it trades under),
+`specialties`, `practice_address`, `is_subpart` and `parent_name` (a unit of a larger organisation), and
+registry dates. **No email**: to find an official's email, send `{first_name, last_name, company_name: <the
+organisation's name>}` rows to the `email_enrichment` waterfall.
+
+**Paging, speed.** As for `people_search`: organisations come in NPI order, send `next_cursor` back as
+`cursor` with the same filters while `has_more` is true, and `total` is exact up to 10,000.
+
+**Price.** 0.05 credits per organisation returned; an empty page is free.
+
+```bash
+hyreflow tools execute hyreflow_native organization_search --payload '{"organization_types":["ambulatory surgery center","anesthesiology"],"locations":["Dallas, TX"],"size":50}'
+# → {organizations:[{name, organization_type:"Ambulatory Surgical Clinic/Center", location:"Dallas, TX",
+#    practice_phone, contact:{full_name, title:"Administrator", phone, phone_is_direct, …}, source:"npi",
+#    details:{npi, other_name, specialties, practice_address, …}}, …],
+#    total, total_capped, has_more, next_cursor:"healthcare:…", industry:"healthcare", source:"npi"}
+hyreflow tools execute hyreflow_native organization_search --payload '{"industry":"healthcare","locations":["Tampa, FL"],"contact_titles":["owner"]}'
 ```
 
 ## Operations
@@ -826,6 +899,11 @@ Texas", "Jane Doe's practice phone". The registry lists every individual US prov
 a LinkedIn-based search misses: for US clinicians run it first, before the paid waterfall. Use the regular
 `people_search` waterfall for other roles, or when the rows need a LinkedIn URL from the start.
 
+**Native organization search** — organizations from Hyreflow's own datasets (healthcare employers so far)
+by type and place, with who signed for each: "home health agencies in Tampa and their owners", "surgery
+centers and anesthesia groups in Dallas", "hospitals in Ohio". Run it for a healthcare BD list, or to find
+the employers before sourcing their clinicians. Other kinds of company go to a company search tool.
+
 **Reverse email lookup** — "who is this email", "who signed up", "put a name and LinkedIn to these
 inbound addresses". Try `lookup_email_owner` before fullenrich's or aiark's reverse lookups.
 
@@ -884,6 +962,7 @@ Call via the CLI: `hyreflow tools execute hyreflow_native <method> --payload '{.
 - `get_stepstone_jobs(request_id: str, *, limit: int = 10, offset: int = 0) -> dict` — GET /v1/scrape-stepstone-jobs/async/{request_id} — poll a German hiring-signal scrape for open roles on StepStone (paginated result.jobs). `limit` is 1-50 (default 10); `offset` 0 or more.
 - `get_verified_emails(request_id: str, *, limit: int = 100, offset: int = 0) -> dict` — GET /v1/verify-emails/async/{request_id} — poll a bulk email verification (paginated result.emails: only the addresses safe to send to).
 - `lookup_email_owner(email: str) -> dict` — POST /v1/lookup-email-owner — reverse email lookup: who owns an email, with the owner's name, headline, employer, location and LinkedIn URL.
+- `organization_search(*, industry: str | None = None, organization_types: list | None = None, locations: list | None = None, name: str | None = None, contact_titles: list | None = None, updated_since: str | None = None, include_admin_signers: bool = False, npi: str | None = None, size: int = 25, cursor: str | None = None, **other) -> dict` — GET /v1/organization-search — organization search over Hyreflow's own datasets: US healthcare organizations from the national registry (hospitals, home health agencies, surgery centers, clinics, group practices) by type, place and name, each with the official who signed its registration: name, title and phone.
 - `people_search(*, industry: str | None = None, job_titles: list | None = None, locations: list | None = None, name: str | dict | None = None, credentials: list | None = None, size: int = 25, cursor: str | None = None, **other) -> dict` — GET /v1/people-search — people search over Hyreflow's own datasets: US healthcare providers from the NPI registry (doctors, nurses, NPs, CRNAs, therapists) by job title or specialty, practice location, name and credential.
 - `places_within_radius(postcode: str | None = None, *, radius: float, unit: str = 'mi', country: str | None = None, limit: int = 50, place: str | None = None) -> dict` — GET /v1/places-within-radius — towns, villages and suburbs within a radius of a postcode or a city, ready to pass as a people search `locations` list.
 - `repost_scan(domain: str, *, related_domains: list | None = None, titles: list | None = None, onet_codes: list | None = None, fresh_days: int = 2, lookback_months: int = 12, limit: int = 20) -> dict` — GET /v1/repost-scan — find a company's hard-to-fill roles in its job-opening history: reposts, roles open 90+ days, and roles relisted every month.
