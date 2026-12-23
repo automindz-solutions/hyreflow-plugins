@@ -155,6 +155,8 @@ filter and pulling the entire DB). Reading more than one is normal and encourage
 | Source candidates / find people / build a shortlist | [`finding-companies-and-contacts.md`](finding-companies-and-contacts.md) (the sourcing stage: query shapes, company-scoping, single-source-default) |
 | The user hands you a **team / roster page URL** (team/about/leadership/speaker page listing the people) | [`recipes/people-from-webpage.md`](recipes/people-from-webpage.md) (scrape the page with firecrawl → exa for LinkedIn URLs → enrich; don't search the databases) |
 | Sourcing a **LinkedIn-sparse** role (trades/blue-collar, chefs, mechanics, care workers, nurses, doctors, mechanical engineers) — or finding a local/German business owner via the **Impressum** | [`recipes/linkedin-sparse-sourcing.md`](recipes/linkedin-sparse-sourcing.md) (find the employer, then its team/about/Impressum page; Impressum owner = hiring manager, not a candidate) |
+| **US trades** (plumbing, HVAC, electrical, mechanical, pipefitting): a list of commercial contractors by region and trade, with owners and staff | [`recipes/bluebook-trades-sourcing.md`](recipes/bluebook-trades-sourcing.md) (Blue Book listing → contacts page for website + owner → one `people_search` per domain → team pages; owner = hiring manager) |
+| **Map one US metro for a trades role** ("techs within 45 minutes of our site", "who could fill this pipefitter role in Orlando") | [`recipes/us-trades-market-map.md`](recipes/us-trades-market-map.md) (stage 0 title search with no company filter → Places + Blue Book company list → radius → fit check → people → verify → tiered shortlist) |
 | Find **hiring managers / owners at local businesses in Germany/DACH** (or any market with a mandatory Impressum) and their **work emails + LinkedIn** | [`recipes/local-business-hiring-managers.md`](recipes/local-business-hiring-managers.md) (openmart → Impressum decision-makers → name+domain work email → LinkedIn resolution → re-enrich → validate) |
 | The user ASKS FOR **Hyreflow-native bulk screening** (or a pool too large to deep-dive row by row) | [`shortlist.md`](shortlist.md) (opt-in `/shortlist`: the score/noul/choice question set, what ranks vs gates vs reports). Otherwise the recipes' own `/qualify` step stands |
 | **Any run that ends in a list a person will review** (shortlist, open roles, target accounts, BD list), or the user wants to show / share / send results | the **`hyreflow-artifact`** skill — render it by default as a branded page (candidates, jobs or BD view), unless they asked for raw data only |
@@ -534,8 +536,22 @@ Multi-tool flows have a step-by-step recipe in `recipes/` — follow it as the e
   contacts.** `people_search` first (don't abandon it) → find local employers (exa/openmart/company_search)
   → their team/about/Impressum pages (firecrawl_map/exa_search) → `firecrawl_extract` names + titles →
   qualify off the page → contacts only when the user asks (candidates: `personal_email` + LinkedIn; the Impressum's Geschäftsführer/
-  Inhaber is the hiring manager — work email — not a candidate). Fallback for construction/trades outside the
-  US — [`provider-playbooks/shovels.md`](provider-playbooks/shovels.md) stays primary there.
+  Inhaber is the hiring manager — work email — not a candidate). For US construction/trades, start with the
+  Blue Book recipe below; [`provider-playbooks/shovels.md`](provider-playbooks/shovels.md) only when the client
+  has connected their own Shovels key (BYOK-only).
+- [`recipes/bluebook-trades-sourcing.md`](recipes/bluebook-trades-sourcing.md) — **US commercial trades
+  (plumbing, HVAC, electrical, mechanical) → Blue Book contractor list → owners and staff.** Public Blue
+  Book listing pages by region + trade class (firecrawl `json` scrape) → each company's contacts page
+  (website + named owner) → `people_search` on those domains → small firms the databases miss → their
+  team/about page. Drops supply houses by Blue Book company type. The default for US trades on managed
+  credits; add Shovels only when the client has connected their own Shovels key.
+- [`recipes/us-trades-market-map.md`](recipes/us-trades-market-map.md) — **US trades market map for one
+  role and one metro** (HVAC, mechanical, refrigeration, plumbing, electrical). Intake (anchor + drive
+  radius, job spec → title family + evidence words, exclusions, credit cap) → company universe (`serper
+  places` sweep per city ∥ Blue Book) → dedupe + drop suppliers → drive-time filter → fit check
+  (Strong/Likely/Unlikely) → `people_search` one company per call + company pages → `linkedin_profile`
+  verify current employer → tier A/B shortlist + target companies + hiring managers. Quote before every
+  paid stage.
 - [`recipes/local-business-hiring-managers.md`](recipes/local-business-hiring-managers.md) — **Openmart
   local businesses → Impressum decision-makers → verified work email + LinkedIn.** DACH (or any
   mandatory-Impressum market): `search_businesses`/`search_brands` → Impressum + team page extract (name,

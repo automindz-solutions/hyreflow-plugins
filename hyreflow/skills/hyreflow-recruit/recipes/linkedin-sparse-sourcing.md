@@ -13,11 +13,16 @@ Inhaber).
 don't have a URL yet — you have to **find the employer, then find its team/about page**, before you can
 scrape anything.
 
-**US construction/trades**: `search_contractors` → `get_contractor_employees` in
-[`../provider-playbooks/shovels.md`](../provider-playbooks/shovels.md) stays the **primary** candidate DB
-for that vertical — it returns named staff with personal email + LinkedIn directly, no page-hunting
-needed. Use this recipe as the **fallback for construction/trades outside the US**, and as the **primary**
-path for the non-construction niche roles above everywhere, except US clinicians.
+**US construction/trades**: to map a whole metro for one role (drive radius from a site, fit check,
+verified shortlist), run [`us-trades-market-map.md`](us-trades-market-map.md). For a contractor list
+only, start with [`bluebook-trades-sourcing.md`](bluebook-trades-sourcing.md). It gets US commercial
+contractors by region and trade from The Blue Book's public pages, with the owner's name, on managed
+credits, and then joins this recipe at Step 2.
+[`../provider-playbooks/shovels.md`](../provider-playbooks/shovels.md) (`search_contractors` →
+`get_contractor_employees`, named staff with personal email + LinkedIn) is **BYOK-only**: use it only when
+the client has connected their own Shovels key, which almost no workspace has. Use this recipe directly for
+**construction/trades outside the US**, and as the **primary** path for the non-construction niche roles
+above everywhere, except US clinicians.
 
 **US clinicians** (nurses, nurse practitioners, CRNAs, physicians, therapists): the native people search,
 `hyreflow_native` `people_search` (alias `native_people_search`), in
